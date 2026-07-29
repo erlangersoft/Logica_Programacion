@@ -10,6 +10,11 @@
   --line:#2a3a63; --txt:#e8eefc; --mut:#8fa3cc;
   --accion:#3d7dff; --bucle:#ff8f3d; --cond:#31d19a; --func:#b06bff;
   --oro:#ffd257; --rojo:#ff5d6c;
+  --glass:#1d2a49cc;
+  --radius:16px;
+  --ease:220ms cubic-bezier(.22,.8,.25,1);
+  --anim-mult:1;
+  --scan-dur:6s;
   --mono:ui-monospace,"SFMono-Regular",Consolas,"Roboto Mono",monospace;
 }
 *{box-sizing:border-box}
@@ -19,15 +24,28 @@ body{
   color:var(--txt);
   font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
   min-height:100vh; padding:18px;
+  animation:sceneIn calc(.55s * var(--anim-mult)) ease-out both;
 }
 h1,h2,h3{margin:0}
 .wrap{max-width:1180px;margin:0 auto}
 
+body[data-theme="light"]{
+  --bg:#dce9fb; --bg2:#f4f8ff; --panel:#f4f8ff; --panel2:#e6efff;
+  --line:#a5bde4; --txt:#0f2442; --mut:#3f5b86;
+  --glass:#e8f0ffcc;
+}
+body[data-motion="suave"]{--anim-mult:1.45; --scan-dur:9s}
+body[data-motion="normal"]{--anim-mult:1; --scan-dur:6s}
+body[data-motion="dinamica"]{--anim-mult:.78; --scan-dur:4s}
+
 /* ---------- Encabezado ---------- */
 header{
   display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
-  background:linear-gradient(90deg,var(--panel),transparent);
-  border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-bottom:16px;
+  background:linear-gradient(90deg,var(--panel),#1b2b4f99);
+  border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px;margin-bottom:16px;
+  box-shadow:0 18px 40px #02071555;
+  -webkit-backdrop-filter:saturate(120%);
+  backdrop-filter:saturate(120%);
 }
 .brand{display:flex;align-items:center;gap:12px}
 .logo{
@@ -38,72 +56,131 @@ header{
 .brand p{margin:2px 0 0;font-size:12px;color:var(--mut)}
 .hdr-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .pill{
-  background:var(--panel2);border:1px solid var(--line);border-radius:999px;
-  padding:6px 14px;font-size:13px;color:var(--mut)
+  background:linear-gradient(180deg,#273a64,#1b2847);
+  border:1px solid #344b79;border-radius:999px;
+  padding:6px 14px;font-size:13px;color:var(--mut);
+  box-shadow:inset 0 1px 0 #ffffff14, 0 5px 12px #01050f33;
 }
 .pill b{color:var(--txt)}
 button{font-family:inherit;cursor:pointer;border:none;color:inherit}
-.btn{
-  background:var(--panel2);border:1px solid var(--line);border-radius:10px;
-  padding:8px 14px;font-size:13px;font-weight:bold;transition:.15s;
+.ui-select{
+  background:linear-gradient(180deg,#273a64,#1b2847);border:1px solid #344b79;border-radius:10px;
+  padding:8px 10px;color:var(--txt);font-size:12px;font-weight:bold;
+  box-shadow:inset 0 1px 0 #ffffff14, 0 8px 18px #01050f33;
 }
-.btn:hover{background:#26365d;transform:translateY(-1px)}
+.btn{
+  background:linear-gradient(180deg,#273a64,#1b2847);border:1px solid #344b79;border-radius:10px;
+  padding:8px 14px;font-size:13px;font-weight:bold;transition:var(--ease);
+  box-shadow:inset 0 1px 0 #ffffff14, 0 8px 18px #01050f33;
+}
+.btn.tiny{padding:6px 10px;font-size:11px;border-radius:8px}
+.btn:hover{background:#2f4372;transform:translateY(-2px)}
 .btn.primary{background:linear-gradient(135deg,var(--cond),#1aa877);color:#07231a;border-color:transparent}
 .btn.danger{color:var(--rojo)}
 .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
 
+.mt18{margin-top:18px}
+.mt16{margin-top:16px}
+.slot-hint{font-size:13px;text-transform:none;letter-spacing:0;color:var(--oro)}
+.func-name{color:var(--func)}
+
 /* ---------- Layout ---------- */
 .grid-main{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
 @media(max-width:900px){.grid-main{grid-template-columns:1fr}}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card{
+  background:linear-gradient(180deg,var(--panel),#121d36);
+  border:1px solid var(--line);border-radius:var(--radius);padding:16px;
+  box-shadow:0 20px 45px #0207154a;
+  animation:liftIn calc(.45s * var(--anim-mult)) ease both;
+}
+.grid-main .card:nth-child(2){animation-delay:.06s}
 .card h3{font-size:13px;text-transform:uppercase;letter-spacing:1.4px;color:var(--mut);margin-bottom:10px}
 
 /* ---------- Tablero ---------- */
-.board-wrap{position:relative;width:100%;max-width:420px;margin:0 auto;aspect-ratio:1/1}
-.board{position:absolute;inset:0;display:grid;gap:3px}
+.board-wrap{
+  position:relative;width:100%;max-width:420px;margin:0 auto;aspect-ratio:1/1;
+  border-radius:14px;overflow:hidden;
+  box-shadow:inset 0 0 0 1px #35507f66, 0 14px 34px #01040d73;
+}
+.board-wrap::before{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(220px 170px at 8% 8%, #67a4ff1c 0%, transparent 62%);
+  pointer-events:none;z-index:0;
+}
+.board-wrap::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(120deg,transparent 40%, #9ec4ff0f 50%, transparent 60%);
+  background-size:220% 100%;animation:scanline var(--scan-dur) linear infinite;
+  pointer-events:none;z-index:4;
+}
+.board{position:absolute;inset:0;display:grid;gap:3px;z-index:1}
 .cell{border-radius:6px;background:transparent}
-.cell.floor{background:#1e2a47;box-shadow:inset 0 0 0 1px #2b3c66}
-.cell.goal{background:linear-gradient(135deg,#2c5c47,#1e3f33);box-shadow:inset 0 0 0 2px var(--cond)}
+.cell.floor{background:linear-gradient(180deg,#223259,#1c2948);box-shadow:inset 0 0 0 1px #2f4472}
+.cell.goal{background:linear-gradient(135deg,#2f6a51,#1f4738);box-shadow:inset 0 0 0 2px var(--cond), 0 0 14px #31d19a3f}
 .cell.wall{background:#3a2438;box-shadow:inset 0 0 0 1px #6b3a55}
-.gem{position:absolute;display:grid;place-items:center;font-size:60%;transition:.2s;pointer-events:none}
-.gem.gone{opacity:0;transform:scale(.2)}
-.flag{position:absolute;display:grid;place-items:center;font-size:60%;pointer-events:none;opacity:.9}
+.gem{
+  position:absolute;display:grid;place-items:center;font-size:60%;transition:var(--ease);pointer-events:none;
+  filter:drop-shadow(0 4px 8px #0ff3);z-index:3;animation:gemFloat calc(2.2s * var(--anim-mult)) ease-in-out infinite;
+}
+.gem.gone{opacity:0;transform:scale(.2) rotate(-12deg)}
+.flag{position:absolute;display:grid;place-items:center;font-size:60%;pointer-events:none;opacity:.95;z-index:3;animation:flagPulse calc(1.8s * var(--anim-mult)) ease-in-out infinite}
 .bot{
   position:absolute;display:grid;place-items:center;font-size:70%;
-  transition:left .18s linear, top .18s linear, transform .18s linear;
-  filter:drop-shadow(0 4px 8px #000a);
+  transition:left calc(.18s * var(--anim-mult)) cubic-bezier(.18,.82,.25,1), top calc(.18s * var(--anim-mult)) cubic-bezier(.18,.82,.25,1), transform calc(.18s * var(--anim-mult)) cubic-bezier(.18,.82,.25,1), filter var(--ease);
+  filter:drop-shadow(0 6px 10px #000a);
+  transform-origin:50% 60%;
+  z-index:3;
 }
-.status{
-  margin-top:12px;min-height:44px;border-radius:12px;padding:10px 14px;font-size:14px;
-  background:var(--panel2);border:1px solid var(--line);color:var(--mut);text-align:center
+.bot-face{display:block;transition:transform var(--ease), filter var(--ease)}
+.bot.is-idle .bot-face{animation:botIdle calc(1.2s * var(--anim-mult)) ease-in-out infinite}
+.bot.is-move .bot-face{animation:botStep calc(.19s * var(--anim-mult)) ease}
+.bot.is-turn .bot-face{animation:botTurn calc(.18s * var(--anim-mult)) ease}
+.bot.is-collect .bot-face{animation:botCollect calc(.35s * var(--anim-mult)) ease}
+.bot.is-win .bot-face{animation:botWin calc(.8s * var(--anim-mult)) ease-in-out infinite}
+.fx-ring{
+  position:absolute;border-radius:999px;pointer-events:none;z-index:2;
+  box-shadow:inset 0 0 0 2px #89b8ff88;animation:ringPop calc(.45s * var(--anim-mult)) ease forwards;
 }
-.status.ok{color:var(--cond);border-color:#245f48}
-.status.bad{color:var(--rojo);border-color:#5f2430}
+.fx-ring.collect{box-shadow:inset 0 0 0 2px #51f0c399;background:#51f0c324}
+.fx-ring.win{box-shadow:inset 0 0 0 2px #ffd257;background:#ffd2572e;animation-duration:calc(.7s * var(--anim-mult))}
+.status{transition:border-color var(--ease), color var(--ease), background var(--ease), box-shadow var(--ease)}
+.status.ok{box-shadow:0 0 0 1px #2f7e60 inset, 0 0 22px #31d19a24}
+.status.bad{box-shadow:0 0 0 1px #7f3340 inset, 0 0 22px #ff5d6c1f}
+
+.controls .btn{min-width:152px}
+.controls .btn.primary{box-shadow:0 10px 22px #1aa87755}
+
+.speed{background:var(--glass);padding:7px 10px;border-radius:999px;border:1px solid #304772}
+.speed input[type=range]{width:110px}
+
+@media(max-width:540px){
+  .controls .btn{min-width:unset;flex:1}
+}
+
+.pbtn{
+  border-radius:10px;padding:8px 12px;font-size:13px;font-weight:bold;
+  background:var(--tone);color:#06101f;box-shadow:0 3px 0 #0004;transition:var(--ease)
+}
+.pbtn:hover{transform:translateY(-3px) scale(1.02);filter:saturate(112%)}
+.pbtn:active{transform:translateY(0) scale(.99);box-shadow:none}
 .controls{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
-.speed{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut)}
 input[type=range]{accent-color:var(--accion);width:90px}
 
 /* ---------- Paleta ---------- */
 .palette{display:flex;flex-wrap:wrap;gap:8px}
-.pbtn{
-  border-radius:10px;padding:8px 12px;font-size:13px;font-weight:bold;
-  background:var(--tone);color:#06101f;box-shadow:0 3px 0 #0004;transition:.12s
-}
-.pbtn:hover{transform:translateY(-2px)}
-.pbtn:active{transform:translateY(1px);box-shadow:none}
 
 /* ---------- Editor de bloques ---------- */
 .slot{
   border:2px dashed #33456f;border-radius:12px;padding:8px;min-height:46px;
-  display:flex;flex-direction:column;gap:6px;transition:.15s;background:#111a30;
+  display:flex;flex-direction:column;gap:6px;transition:var(--ease);background:#111a30;
 }
 .slot.sel{border-color:var(--oro);background:#1a2440;box-shadow:0 0 0 3px #ffd25722}
 .slot .empty{color:#5d6f97;font-size:12px;text-align:center;padding:8px;font-style:italic}
-.block{border-radius:10px;overflow:hidden;border-left:5px solid var(--tone);background:var(--panel2)}
+.block{border-radius:10px;overflow:hidden;border-left:5px solid var(--tone);background:linear-gradient(180deg,#24365e,#1b2847);box-shadow:0 8px 18px #01050f33;transition:var(--ease)}
 .bhead{display:flex;align-items:center;gap:8px;padding:7px 10px;font-size:13px;font-weight:bold}
 .bhead .lbl{flex:1}
 .bhead .tag{color:var(--tone)}
-.block.run{outline:2px solid var(--oro);outline-offset:-2px;background:#2c3a5f}
+.block.run{outline:2px solid var(--oro);outline-offset:-2px;background:#334774;animation:blockRun calc(.45s * var(--anim-mult)) ease-in-out infinite}
 .del{background:none;font-size:15px;line-height:1;color:#6f80a8;padding:2px 4px;border-radius:6px}
 .del:hover{color:var(--rojo);background:#ffffff10}
 select,.num{
@@ -122,22 +199,44 @@ pre.code{
 
 /* ---------- Modales ---------- */
 .overlay{
-  position:fixed;inset:0;background:#040713d9;backdrop-filter:blur(4px);
+  position:fixed;inset:0;background:#040713d9;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
   display:grid;place-items:center;padding:20px;z-index:50
 }
 .overlay[hidden]{display:none}
 .modal{
   background:var(--panel);border:1px solid var(--line);border-radius:20px;
   padding:24px;max-width:520px;width:100%;max-height:88vh;overflow:auto;
-  box-shadow:0 30px 80px #000a
+  box-shadow:0 30px 80px #000a;
+  animation:modalIn calc(.3s * var(--anim-mult)) cubic-bezier(.16,.84,.24,1) both;
 }
 .modal .eyebrow{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--oro)}
 .modal h2{font-size:22px;margin:6px 0 10px}
 .modal p{color:#c3d0ec;font-size:14px;line-height:1.6;margin:0 0 12px}
+.modal-center{text-align:center}
+.modal-muted{color:var(--mut)}
+.modal-sep{border:none;border-top:1px solid var(--line);margin:16px 0}
+.modal-actions-right{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.modal-actions-right.tight{margin-top:0}
+.feedback{margin-top:12px}
+.feedback.ok{color:var(--cond)}
+.feedback.warn{color:var(--oro)}
 .modal pre{
   background:#080d1a;border-radius:10px;padding:12px;font-family:var(--mono);
   font-size:12.5px;color:#9fe7c8;overflow:auto;border:1px solid var(--line)
 }
+.settings-grid{display:grid;grid-template-columns:1fr;gap:10px;margin:10px 0 2px}
+.settings-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0f1830;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.settings-row label{font-size:13px;color:var(--txt)}
+.settings-row .ui-select{min-width:170px;padding:6px 10px}
+.settings-row.stack{display:block}
+.preset-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.settings-note{margin-top:8px;font-size:12px;color:var(--mut)}
+.vol-list{display:grid;gap:8px;margin-top:6px}
+.vol-row{display:grid;grid-template-columns:120px 1fr 42px 50px;align-items:center;gap:8px;font-size:12px;color:var(--mut)}
+.vol-row input[type=range]{width:100%}
+.code-muted{color:#4d5f88}
+.tour-progress{font-size:12px;color:var(--mut);margin-bottom:8px}
+.tour-focus{position:relative;z-index:60;box-shadow:0 0 0 3px #ffd25755, 0 0 0 7px #ffd25722;border-radius:12px}
 .opt{
   display:block;width:100%;text-align:left;margin-bottom:8px;padding:11px 14px;
   background:var(--panel2);border:1px solid var(--line);border-radius:10px;font-size:14px;transition:.12s
@@ -149,6 +248,24 @@ pre.code{
 .gloss{border-left:3px solid var(--func);padding:2px 0 2px 12px;margin-bottom:14px}
 .gloss b{color:var(--txt)}.gloss span{color:var(--mut);font-size:13px}
 footer{text-align:center;color:#5d6f97;font-size:12px;margin-top:18px}
+
+@keyframes sceneIn{from{opacity:.3;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes liftIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes modalIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes scanline{0%{background-position:120% 0}100%{background-position:-20% 0}}
+@keyframes gemFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes flagPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes botIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes botStep{0%{transform:scale(.92)}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes botTurn{0%{transform:rotate(-8deg)}100%{transform:rotate(0)}}
+@keyframes botCollect{0%{transform:scale(1)}45%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes botWin{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-4px) rotate(-4deg)}75%{transform:translateY(-4px) rotate(4deg)}}
+@keyframes ringPop{0%{opacity:.8;transform:scale(.3)}100%{opacity:0;transform:scale(1.8)}}
+@keyframes blockRun{0%,100%{box-shadow:0 0 0 0 #ffd25755}50%{box-shadow:0 0 0 5px #ffd25722}}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+}
 </style>
 </head>
 <body>
@@ -164,7 +281,10 @@ footer{text-align:center;color:#5d6f97;font-size:12px;margin-top:18px}
   </div>
   <div class="hdr-right">
     <span class="pill">Nivel <b id="lvNum">1</b>/<b id="lvTot">8</b></span>
+    <span class="pill">⏱ <b id="lvTime">1-2 min</b></span>
+    <span class="pill">Curso <b id="courseTime">--</b></span>
     <span class="pill">⭐ <b id="score">0</b></span>
+    <button class="btn" id="btnSettings">⚙ Ajustes</button>
     <button class="btn" id="btnGloss">📚 Conceptos</button>
     <button class="btn" id="btnHelp">💡 Concepto</button>
   </div>
@@ -190,11 +310,11 @@ footer{text-align:center;color:#5d6f97;font-size:12px;margin-top:18px}
     <h3>Bloques disponibles</h3>
     <div class="palette" id="palette"></div>
 
-    <h3 style="margin-top:18px">Tu programa <span id="slotHint" style="text-transform:none;letter-spacing:0;color:var(--oro)"></span></h3>
+    <h3 class="mt18">Tu programa <span id="slotHint" class="slot-hint"></span></h3>
     <div id="mainSlot"></div>
 
     <div id="funcZone" hidden>
-      <h3 style="margin-top:16px">Función <code style="color:var(--func)">miFuncion()</code></h3>
+      <h3 class="mt16">Función <code class="func-name">miFuncion()</code></h3>
       <div id="funcSlot"></div>
     </div>
 
@@ -203,7 +323,7 @@ footer{text-align:center;color:#5d6f97;font-size:12px;margin-top:18px}
       <span>Solución experta: <b id="par">–</b> bloques</span>
     </div>
 
-    <h3 style="margin-top:16px">Tu programa en JavaScript real</h3>
+    <h3 class="mt16">Tu programa en JavaScript real</h3>
     <pre class="code" id="jsout">// Añade bloques para ver el código</pre>
   </div>
 </div>
@@ -220,33 +340,36 @@ footer{text-align:center;color:#5d6f97;font-size:12px;margin-top:18px}
    ========================================================= */
 const LEVELS = [
 {
-  name:"Secuencia",
+  name:"M1 · Secuencia",
+  time:"1-2 min",
   concept:{
     t:"La secuencia: una cosa después de otra",
     p:"Un programa es una <b>lista de instrucciones que la computadora ejecuta en orden</b>, de arriba hacia abajo. Si cambias el orden, cambia el resultado. Nada más. Ese es el corazón de toda la programación.",
     c:"robot.avanzar();\nrobot.avanzar();\nrobot.avanzar();  // llega a la meta"
   },
   grid:["    ","S..X","    "], start:{x:0,y:1,d:0},
-  allowed:["forward","left","right"], max:6, par:3,
+  allowed:["forward","left","right"], max:5, par:3,
   quiz:{q:"Si escribes <code>avanzar()</code> y luego <code>girarDerecha()</code>, ¿qué hace el robot?",
         o:["Gira y después avanza","Avanza y después gira","Las dos cosas al mismo tiempo"], a:1,
         e:"Las instrucciones se ejecutan en orden: primero la de arriba."}
 },
 {
-  name:"Estado y dirección",
+  name:"M1 · Estado y dirección",
+  time:"1-2 min",
   concept:{
     t:"El estado: lo que el programa recuerda",
     p:"El robot guarda datos: <b>dónde está</b> y <b>hacia dónde mira</b>. Eso es el <b>estado</b>. <code>avanzar()</code> no significa \"ir a la derecha\": significa \"ir hacia donde estoy mirando\". Por eso girar cambia el resultado de todo lo que viene después.",
     c:"robot.avanzar();\nrobot.girarDerecha(); // cambia el estado\nrobot.avanzar();     // ahora va hacia abajo"
   },
   grid:["S.. ","  . ","  .X"], start:{x:0,y:0,d:0},
-  allowed:["forward","left","right"], max:12, par:7,
+  allowed:["forward","left","right"], max:9, par:7,
   quiz:{q:"¿Por qué dos programas con las mismas instrucciones pueden dar resultados distintos?",
         o:["Porque la computadora improvisa","Porque el orden cambia el estado","Porque los giros no cuentan"], a:1,
         e:"Cada instrucción modifica el estado que reciben las siguientes."}
 },
 {
-  name:"Bucle: repetir",
+  name:"M2 · Bucle: repetir",
+  time:"2-3 min",
   concept:{
     t:"El bucle: no te repitas",
     p:"Escribir <code>avanzar()</code> diez veces funciona, pero es frágil y largo. Un <b>bucle</b> ejecuta un bloque de instrucciones <b>N veces</b>. En este nivel solo tienes 4 bloques: te obliga a usarlo.",
@@ -259,33 +382,36 @@ const LEVELS = [
         e:"i vale 0,1,2,3,4 → cinco vueltas."}
 },
 {
-  name:"Condicional: si",
+  name:"M2 · Condicional: si",
+  time:"2-3 min",
   concept:{
     t:"El condicional: decidir en el momento",
     p:"Un <b>condicional</b> ejecuta instrucciones <b>solo si una condición es verdadera</b>. Aquí no sabes de antemano en qué casillas hay gemas, así que preguntas en cada paso: <code>si hay gema → recógela</code>.",
     c:"for (let i = 0; i < 9; i++) {\n  robot.avanzar();\n  if (robot.hayGema()) {\n    robot.recoger();\n  }\n}"
   },
   grid:["          ","S.G.G..G.X","          "], start:{x:0,y:1,d:0},
-  allowed:["forward","left","right","collect","repeat","if"], max:6, par:4,
+  allowed:["forward","left","right","collect","repeat","if"], max:7, par:4,
   quiz:{q:"Si la condición de un <code>if</code> es falsa…",
         o:["El programa se detiene","Se salta ese bloque y sigue","Se repite hasta ser verdadera"], a:1,
         e:"El if solo decide si entrar o no; el programa continúa igual."}
 },
 {
-  name:"Bucle: mientras",
+  name:"M2 · Bucle: mientras",
+  time:"2-3 min",
   concept:{
     t:"Mientras: repetir sin saber cuántas veces",
     p:"<code>for</code> sirve cuando conoces el número de vueltas. <code>while</code> (mientras) repite <b>mientras una condición siga siendo verdadera</b>, aunque no sepas cuántas veces será. Cuidado: si la condición nunca se vuelve falsa, tienes un <b>bucle infinito</b>.",
     c:"while (robot.hayCamino()) {\n  robot.avanzar();\n  if (robot.hayGema()) robot.recoger();\n}"
   },
   grid:["          ","S...G..G.X","          "], start:{x:0,y:1,d:0},
-  allowed:["forward","left","right","collect","if","while"], max:6, par:4,
+  allowed:["forward","left","right","collect","if","while"], max:7, par:4,
   quiz:{q:"¿Cuándo conviene <code>while</code> en vez de <code>for</code>?",
         o:["Cuando no sabes cuántas repeticiones harán falta","Cuando hay pocas repeticiones","Nunca, son iguales"], a:0,
         e:"for cuenta vueltas conocidas; while depende de una condición."}
 },
 {
-  name:"Funciones",
+  name:"M3 · Funciones",
+  time:"3-4 min",
   concept:{
     t:"Funciones: dale nombre a una idea",
     p:"Una <b>función</b> agrupa varias instrucciones bajo un nombre. La escribes una vez y la <b>llamas</b> las veces que quieras. Detecta el patrón que se repite en la escalera y guárdalo en <code>miFuncion()</code>.",
@@ -298,30 +424,144 @@ const LEVELS = [
         e:"Nombras una idea una vez y la reutilizas; si cambia, la corriges una sola vez."}
 },
 {
-  name:"Si / Sino",
+  name:"M3 · Si / Sino",
+  time:"3-4 min",
   concept:{
     t:"Si… sino: dos caminos posibles",
     p:"<code>if / else</code> elige entre <b>dos alternativas</b>: una si la condición es verdadera y otra si es falsa. Combinado con <code>while</code> obtienes un <b>algoritmo</b> que funciona sin conocer el mapa: <i>mientras no llegue a la meta, si hay camino avanza, sino gira</i>.",
     c:"while (!robot.enMeta()) {\n  if (robot.hayCamino()) {\n    robot.avanzar();\n  } else {\n    robot.girarDerecha();\n  }\n}"
   },
   grid:["S.G..",".   .",".   G",".   .","X...."], start:{x:0,y:0,d:0},
-  allowed:["forward","left","right","collect","repeat","if","ifelse","while"], max:9, par:7,
+  allowed:["forward","left","right","collect","repeat","if","ifelse","while"], max:10, par:7,
   quiz:{q:"En un <code>if/else</code>, ¿cuántos bloques se ejecutan?",
         o:["Los dos","Ninguno","Exactamente uno de los dos"], a:2,
         e:"Se ejecuta la rama verdadera o la falsa, nunca ambas."}
 },
 {
-  name:"Desafío final",
+  name:"M3 · Desafío final",
+  time:"4-5 min",
   concept:{
     t:"Todo junto: descomponer el problema",
     p:"Programar es <b>partir un problema grande en piezas pequeñas</b>: encuentra el patrón que se repite, guárdalo en una <b>función</b>, repítelo con un <b>bucle</b> y usa un <b>condicional</b> para reaccionar a lo que encuentres. Eso es todo lo que has aprendido, funcionando junto.",
     c:"function miFuncion() { /* un escalón */ }\n\nfor (let i = 0; i < 6; i++) {\n  miFuncion();\n  if (robot.hayGema()) robot.recoger();\n}"
   },
   grid:["S.     "," G.    ","  ..   ","   G.  ","    .. ","     G.","      X"], start:{x:0,y:0,d:0},
-  allowed:["forward","left","right","collect","repeat","if","ifelse","while","call"], max:6, par:8, func:true, funcMax:6,
+  allowed:["forward","left","right","collect","repeat","if","ifelse","while","call"], max:7, par:8, func:true, funcMax:6,
   quiz:{q:"¿Cuál es la mejor estrategia frente a un problema grande?",
         o:["Escribirlo todo de corrido","Buscar el patrón repetido y descomponerlo","Probar al azar hasta que salga"], a:1,
         e:"Descomponer y reutilizar: menos código, menos errores, más claro."}
+},
+{
+  name:"M4 · Giro inteligente",
+  time:"3-4 min",
+  concept:{
+    t:"Tomar decisiones dentro de un bucle",
+    p:"Ahora el camino no es una línea recta. Necesitas combinar <b>while</b> con <b>if/else</b> para decidir: <i>si hay camino, avanza; si no, gira</i>. Esta idea se usa mucho en navegación y juegos.",
+    c:"while (!robot.enMeta()) {\n  if (robot.hayCamino()) {\n    robot.avanzar();\n  } else {\n    robot.girarDerecha();\n  }\n}"
+  },
+  grid:["S....","    .","....X"], start:{x:0,y:0,d:0},
+  allowed:["forward","left","right","if","ifelse","while"], max:9, par:6,
+  quiz:{q:"¿Qué aporta el <code>if/else</code> dentro del <code>while</code>?",
+        o:["Permite reaccionar según la situación actual","Hace que el bucle corra más rápido","Evita usar condiciones"], a:0,
+        e:"La decisión se toma en cada vuelta, según el estado del entorno."}
+},
+{
+  name:"M4 · Recolector en ruta",
+  time:"3-4 min",
+  concept:{
+    t:"Recoger solo cuando hace falta",
+    p:"Un algoritmo eficiente no hace trabajo innecesario. En vez de intentar recoger siempre, primero comprueba con un <b>if</b> si hay gema y solo entonces ejecuta <code>recoger()</code>.",
+    c:"while (!robot.enMeta()) {\n  if (robot.hayGema()) robot.recoger();\n  if (robot.hayCamino()) robot.avanzar();\n  else robot.girarDerecha();\n}"
+  },
+  grid:["S.G..","    .","G...X"], start:{x:0,y:0,d:0},
+  allowed:["forward","left","right","collect","if","ifelse","while"], max:9, par:7,
+  quiz:{q:"Si ejecutas <code>recoger()</code> en una casilla sin gema...",
+        o:["El robot se rompe","No pasa nada útil y sigues","Se crea una gema nueva"], a:1,
+        e:"No falla, pero es mejor evitar acciones innecesarias usando condiciones."}
+},
+{
+  name:"M4 · Función reutilizable",
+  time:"4-5 min",
+  concept:{
+    t:"Encapsular un patrón repetido",
+    p:"Cuando un patrón se repite, lo conviertes en función. Así tu programa principal queda más limpio y fácil de mantener. Si cambia el patrón, actualizas un único lugar.",
+    c:"function miFuncion() {\n  robot.avanzar();\n  robot.girarDerecha();\n  robot.avanzar();\n  robot.girarIzquierda();\n}\n\nfor (let i = 0; i < 3; i++) miFuncion();"
+  },
+  grid:["S.   "," ..  ","  .. ","   .X"], start:{x:0,y:0,d:0},
+  allowed:["forward","left","right","repeat","call"], max:5, par:5, func:true, funcMax:6,
+  quiz:{q:"¿Qué mejora una función en este caso?",
+        o:["Evita escribir el mismo bloque varias veces","Quita la necesidad de probar el código","Hace innecesarios los bucles"], a:0,
+        e:"La reutilización reduce duplicación y facilita cambios."}
+},
+{
+  name:"M4 · Gran circuito",
+  time:"4-5 min",
+  concept:{
+    t:"Integración total",
+    p:"Este nivel mezcla todo: bucle, condicional y recolección. La meta es que pienses en estrategia, no en pasos sueltos. Ese cambio mental es pasar de instrucciones a algoritmos.",
+    c:"while (!robot.enMeta()) {\n  if (robot.hayGema()) robot.recoger();\n  if (robot.hayCamino()) robot.avanzar();\n  else robot.girarDerecha();\n}"
+  },
+  grid:["S.G...","     .",".G...X"], start:{x:0,y:0,d:0},
+  allowed:["forward","left","right","collect","if","ifelse","while"], max:9, par:7,
+  quiz:{q:"La clave para resolver este tipo de retos es...",
+        o:["Memorizar cada casilla","Combinar reglas simples que se adapten","Agregar más bloques al azar"], a:1,
+        e:"Las reglas simples y reutilizables escalan mejor que memorizar rutas."}
+},
+{
+  name:"M5 · Laberinto en serpiente",
+  time:"4-5 min",
+  concept:{
+    t:"Navegar con una regla simple",
+    p:"En un circuito en forma de serpiente no conviene memorizar pasos. Funciona mejor una regla local: <b>si hay camino, avanza; si no, gira</b>. Esa regla se adapta sola al trazado.",
+    c:"while (!robot.enMeta()) {\n  if (robot.hayCamino()) robot.avanzar();\n  else robot.girarDerecha();\n}"
+  },
+  grid:["S.....","     .","X....."], start:{x:0,y:0,d:0},
+  allowed:["forward","left","right","ifelse","while"], max:8, par:5,
+  quiz:{q:"¿Por qué esta estrategia sirve en un laberinto simple?",
+        o:["Porque se adapta paso a paso","Porque conoce el mapa completo","Porque evita los giros"], a:0,
+        e:"No requiere mapa previo, solo evaluar la condición en cada iteración."}
+},
+{
+  name:"M5 · Laberinto con gemas",
+  time:"4-6 min",
+  concept:{
+    t:"Objetivos múltiples",
+    p:"Ahora no basta con llegar a meta: también debes recoger gemas. El algoritmo combina movimiento y una verificación extra para no dejar objetivos pendientes.",
+    c:"while (!robot.enMeta()) {\n  if (robot.hayGema()) robot.recoger();\n  if (robot.hayCamino()) robot.avanzar();\n  else robot.girarDerecha();\n}"
+  },
+  grid:["S.G...","     .","X.G..."], start:{x:0,y:0,d:0},
+  allowed:["forward","left","right","collect","if","ifelse","while"], max:10, par:7,
+  quiz:{q:"¿Qué condición agrega robustez al recorrido?",
+        o:["if (robot.hayGema())","if (robot.hayMuro())","if (robot.enMeta())"], a:0,
+        e:"Primero compruebas si hay gema y actúas solo cuando corresponde."}
+},
+{
+  name:"M5 · Patrón y función",
+  time:"5-6 min",
+  concept:{
+    t:"Función para limpiar el camino",
+    p:"Si un patrón de movimiento se repite, guardarlo en una función reduce complejidad. En retos largos, esto evita duplicación y errores de mantenimiento.",
+    c:"function miFuncion() {\n  robot.avanzar();\n  robot.girarDerecha();\n  robot.avanzar();\n  robot.girarIzquierda();\n}\n\nfor (let i = 0; i < 4; i++) miFuncion();"
+  },
+  grid:["S.G   "," ..   ","  .G  ","   .. ","    G.","     X"], start:{x:0,y:0,d:0},
+  allowed:["forward","left","right","collect","if","repeat","call"], max:6, par:7, func:true, funcMax:7,
+  quiz:{q:"¿Qué ganas al mover el patrón a miFuncion()?",
+        o:["Menos duplicación y cambios más simples","Que ya no se necesiten pruebas","Que el robot ignore condiciones"], a:0,
+        e:"Una función encapsula la idea y permite reutilizarla con claridad."}
+},
+{
+  name:"M5 · Maestro del circuito",
+  time:"5-7 min",
+  concept:{
+    t:"Diseñar un algoritmo completo",
+    p:"Este cierre exige integrar todo: navegación adaptable, recolección y claridad estructural. Piensa en reglas reutilizables, no en una lista rígida de pasos.",
+    c:"while (!robot.enMeta()) {\n  if (robot.hayGema()) robot.recoger();\n  if (robot.hayCamino()) robot.avanzar();\n  else robot.girarDerecha();\n}"
+  },
+  grid:["S.G....","      .","X..G..."], start:{x:0,y:0,d:0},
+  allowed:["forward","left","right","collect","repeat","if","ifelse","while","call"], max:10, par:8, func:true, funcMax:7,
+  quiz:{q:"¿Qué distingue a un buen algoritmo en este nivel?",
+        o:["Ser largo y detallado","Adaptarse al estado y minimizar repetición","Usar la mayor cantidad de bloques posible"], a:1,
+        e:"Un buen algoritmo combina adaptación, simplicidad y reutilización."}
 }
 ];
 
@@ -352,9 +592,289 @@ let uid = 1;
 let score = 0;
 let playing = false, timer = null;
 const learned = [];
+let lastStepSfxAt = 0;
+
+const PREFS_KEY = "circuitoPrefsV2";
+const PROGRESS_KEY = "circuitoProgressV1";
+const DEFAULT_PREFS = {
+  theme:"dark",
+  motion:"normal",
+  sound:true,
+  volumes:{move:55, turn:40, collect:85, win:90, error:70},
+  customPreset:null,
+  tourSeen:false
+};
+let prefs = {...DEFAULT_PREFS, volumes:{...DEFAULT_PREFS.volumes}};
+let audioCtx = null;
+let pendingTour = false;
+let tourTargetEl = null;
 
 const $ = id => document.getElementById(id);
 const L = () => LEVELS[li];
+const FALLBACK_TIME = "2-4 min";
+
+function loadPrefs(){
+  try{
+    const raw = localStorage.getItem(PREFS_KEY);
+    if(!raw) return;
+    const parsed = JSON.parse(raw);
+    if(parsed && typeof parsed === "object"){
+      prefs = {
+        ...DEFAULT_PREFS,
+        ...parsed,
+        volumes:{...DEFAULT_PREFS.volumes, ...(parsed.volumes||{})}
+      };
+    }
+  }catch(_e){ /* ignore */ }
+}
+
+function savePrefs(){
+  try{ localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); }
+  catch(_e){ /* ignore */ }
+}
+
+function updatePreferenceUI(){
+  const bs = $("btnSettings");
+  if(bs) bs.textContent = `⚙ Ajustes ${prefs.sound ? "🔊" : "🔇"}`;
+  const sMotion = $("setMotion");
+  if(sMotion) sMotion.value = prefs.motion;
+  const sTheme = $("setTheme");
+  if(sTheme) sTheme.value = prefs.theme;
+  const sSound = $("setSound");
+  if(sSound) sSound.checked = !!prefs.sound;
+  ["move","turn","collect","win","error"].forEach(k => {
+    const input = $("vol_"+k), out = $("volOut_"+k);
+    if(input) input.value = prefs.volumes[k];
+    if(out) out.textContent = String(prefs.volumes[k]);
+  });
+  const cp = $("customPresetState");
+  if(cp) cp.textContent = prefs.customPreset ? "Personalizado guardado" : "Sin preset personalizado";
+}
+
+function applyPreferences(){
+  document.body.dataset.theme = prefs.theme;
+  document.body.dataset.motion = prefs.motion;
+  updatePreferenceUI();
+}
+
+function ensureAudio(){
+  if(!prefs.sound) return null;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if(!Ctx) return null;
+  if(!audioCtx) audioCtx = new Ctx();
+  if(audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+
+function playTone(freq, duration, type, gain, freqEnd){
+  const ctx = ensureAudio();
+  if(!ctx) return;
+  const osc = ctx.createOscillator();
+  const amp = ctx.createGain();
+  const t0 = ctx.currentTime;
+  const t1 = t0 + duration;
+  osc.type = type || "sine";
+  osc.frequency.setValueAtTime(freq, t0);
+  if(freqEnd) osc.frequency.exponentialRampToValueAtTime(Math.max(1,freqEnd), t1);
+  amp.gain.setValueAtTime(0.0001, t0);
+  amp.gain.exponentialRampToValueAtTime(gain || 0.03, t0 + Math.min(0.04, duration*0.35));
+  amp.gain.exponentialRampToValueAtTime(0.0001, t1);
+  osc.connect(amp); amp.connect(ctx.destination);
+  osc.start(t0); osc.stop(t1 + 0.01);
+}
+
+function vol(kind, base){
+  const value = (prefs.volumes && typeof prefs.volumes[kind] === "number") ? prefs.volumes[kind] : 50;
+  const factor = Math.max(0, Math.min(1, value / 100));
+  return base * factor;
+}
+
+function playSfx(kind){
+  if(!prefs.sound) return;
+  const now = performance.now();
+  if((kind === "move" || kind === "turn") && (now - lastStepSfxAt) < 90) return;
+  if(kind === "move"){
+    lastStepSfxAt = now;
+    playTone(260, 0.06, "triangle", vol("move",0.028), 210);
+  }else if(kind === "turn"){
+    lastStepSfxAt = now;
+    playTone(180, 0.05, "square", vol("turn",0.024), 240);
+  }else if(kind === "collect"){
+    playTone(580, 0.08, "triangle", vol("collect",0.04), 760);
+  }else if(kind === "win"){
+    playTone(520, 0.1, "triangle", vol("win",0.04), 650);
+    setTimeout(() => playTone(760, 0.13, "triangle", vol("win",0.036), 980), 90);
+  }else if(kind === "error"){
+    playTone(220, 0.12, "sawtooth", vol("error",0.03), 130);
+  }
+}
+
+function initPreferenceControls(){
+  loadPrefs();
+  applyPreferences();
+  pendingTour = !prefs.tourSeen;
+
+  $("btnSettings").onclick = showSettings;
+}
+
+function saveProgress(){
+  try{
+    const payload = {
+      level: li,
+      score,
+      learned:[...learned],
+      ts: Date.now()
+    };
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(payload));
+    return true;
+  }catch(_e){
+    return false;
+  }
+}
+
+function loadProgressData(){
+  try{
+    const raw = localStorage.getItem(PROGRESS_KEY);
+    if(!raw) return null;
+    const p = JSON.parse(raw);
+    if(!p || typeof p !== "object") return null;
+    return p;
+  }catch(_e){
+    return null;
+  }
+}
+
+function applyProgress(progress){
+  const maxLevel = Math.max(0, LEVELS.length-1);
+  li = Math.max(0, Math.min(maxLevel, Number(progress.level)||0));
+  score = Math.max(0, Number(progress.score)||0);
+  const arr = Array.isArray(progress.learned) ? progress.learned : [];
+  learned.length = 0;
+  arr.forEach(v => {
+    const n = Number(v);
+    if(Number.isInteger(n) && n>=0 && n<LEVELS.length && !learned.includes(n)) learned.push(n);
+  });
+  if(!learned.includes(li)) learned.push(li);
+  $("score").textContent = score;
+}
+
+function clearProgress(){
+  try{ localStorage.removeItem(PROGRESS_KEY); }catch(_e){ /* ignore */ }
+}
+
+function formatSavedAt(ts){
+  const n = Number(ts);
+  if(!Number.isFinite(n) || n <= 0) return "Sin guardado";
+  try{
+    return new Date(n).toLocaleString("es-ES", {hour12:false});
+  }catch(_e){
+    return "Sin guardado";
+  }
+}
+
+function getSavedAtLabel(){
+  const p = loadProgressData();
+  return p ? formatSavedAt(p.ts) : "Sin guardado";
+}
+
+function setAudioPreset(name){
+  if(name === "silencioso"){
+    prefs.sound = false;
+    prefs.volumes = {move:0, turn:0, collect:0, win:0, error:0};
+    return;
+  }
+  prefs.sound = true;
+  if(name === "normal"){
+    prefs.volumes = {...DEFAULT_PREFS.volumes};
+    return;
+  }
+  if(name === "arcade"){
+    prefs.volumes = {move:72, turn:62, collect:96, win:100, error:82};
+  }
+}
+
+function saveCustomPreset(){
+  prefs.customPreset = {...prefs.volumes};
+  savePrefs();
+  updatePreferenceUI();
+}
+
+function loadCustomPreset(){
+  if(!prefs.customPreset) return false;
+  prefs.sound = true;
+  prefs.volumes = {...DEFAULT_PREFS.volumes, ...prefs.customPreset};
+  savePrefs();
+  applyPreferences();
+  return true;
+}
+
+function clearTourFocus(){
+  if(tourTargetEl) tourTargetEl.classList.remove("tour-focus");
+  tourTargetEl = null;
+}
+
+function setTourFocus(id){
+  clearTourFocus();
+  const el = $(id);
+  if(!el) return;
+  el.classList.add("tour-focus");
+  tourTargetEl = el;
+}
+
+function showQuickTour(step=0){
+  const steps = [
+    {id:"btnSettings", t:"Centro de control", d:"Aqui abres todos los ajustes de experiencia: tema, movimiento y sonido."},
+    {id:"speed", t:"Velocidad de ejecucion", d:"Controla que tan rapido se reproduce tu programa en el tablero."},
+    {id:"btnRun", t:"Ejecutar y aprender", d:"Cuando tu programa este listo, ejecuta y observa bloque por bloque como razona el robot."}
+  ];
+  const cur = steps[Math.max(0, Math.min(step, steps.length-1))];
+  setTourFocus(cur.id);
+  const isLast = step === steps.length-1;
+  modal(`<div class="eyebrow">Tour rapido</div>
+    <div class="tour-progress">Paso ${step+1} de ${steps.length}</div>
+    <h2>${cur.t}</h2>
+    <p>${cur.d}</p>
+    <div class="modal-actions-right">
+      <button class="btn" id="tourSkip">Omitir</button>
+      ${step>0?'<button class="btn" id="tourPrev">Anterior</button>':''}
+      <button class="btn primary" id="tourNext">${isLast?"Finalizar":"Siguiente"}</button>
+    </div>`);
+
+  $("tourSkip").onclick = () => {
+    clearTourFocus();
+    prefs.tourSeen = true;
+    savePrefs();
+    closeModal();
+  };
+  const prev = $("tourPrev");
+  if(prev) prev.onclick = () => showQuickTour(step-1);
+  $("tourNext").onclick = () => {
+    if(isLast){
+      clearTourFocus();
+      prefs.tourSeen = true;
+      savePrefs();
+      closeModal();
+      return;
+    }
+    showQuickTour(step+1);
+  };
+}
+
+function parseTimeRange(label){
+  const m = String(label || "").match(/(\d+)\s*-\s*(\d+)\s*min/i);
+  if(!m) return [2,4];
+  const a = +m[1], b = +m[2];
+  return a <= b ? [a,b] : [b,a];
+}
+
+function getTotalTimeEstimate(){
+  let min = 0, max = 0;
+  LEVELS.forEach(lv => {
+    const [a,b] = parseTimeRange(lv.time || FALLBACK_TIME);
+    min += a; max += b;
+  });
+  return min === max ? `${min} min` : `${min}-${max} min`;
+}
 
 /* =========================================================
    4. UTILIDADES SOBRE EL ÁRBOL DE BLOQUES
@@ -487,7 +1007,7 @@ function render(){
    ========================================================= */
 const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
 function body(list, ind){
-  if(!list.length) return ind+'<span style="color:#4d5f88">// vacío</span>';
+  if(!list.length) return ind+'<span class="code-muted">// vacío</span>';
   return list.map(n=>line(n,ind)).join("\n");
 }
 function line(n, i){
@@ -516,40 +1036,83 @@ function toJS(){
    7. TABLERO
    ========================================================= */
 const DX=[1,0,-1,0], DY=[0,1,0,-1];
-let botEl, gemEls = {};
+let botEl, gemEls = {}, lastFrame = null;
+
+function setRobotState(state){
+  if(!botEl) return;
+  botEl.classList.remove("is-idle","is-move","is-turn","is-collect","is-win");
+  botEl.classList.add(`is-${state || "idle"}`);
+}
+
+function placeFx(x, y, kind){
+  const lv = L();
+  const rows = lv.grid.length, cols = Math.max(...lv.grid.map(r=>r.length));
+  const wrap = $("board").parentElement;
+  const ring = document.createElement("div");
+  ring.className = `fx-ring ${kind || "collect"}`;
+  ring.style.width = (100/cols) + "%";
+  ring.style.height = (100/rows) + "%";
+  ring.style.left = (x*100/cols) + "%";
+  ring.style.top = (y*100/rows) + "%";
+  wrap.appendChild(ring);
+  setTimeout(() => ring.remove(), kind === "win" ? 700 : 460);
+}
 
 function buildBoard(){
   const lv = L(), g = lv.grid, rows = g.length, cols = Math.max(...g.map(r=>r.length));
   const bd = $("board"); bd.innerHTML = "";
+  const wrap = bd.parentElement;
+  wrap.querySelectorAll(".gem,.flag,.bot,.fx-ring").forEach(el => el.remove());
   bd.style.gridTemplateColumns = `repeat(${cols},1fr)`;
   bd.style.gridTemplateRows = `repeat(${rows},1fr)`;
   const w = 100/cols, h = 100/rows;
   gemEls = {};
+  lastFrame = null;
   for(let y=0;y<rows;y++) for(let x=0;x<cols;x++){
     const ch = (g[y]||"")[x] || " ";
     const c = document.createElement("div");
     c.className = "cell " + (ch===" "?"void":ch==="#"?"wall":ch==="X"?"goal":"floor");
     bd.appendChild(c);
     const pos = el => { el.style.left=(x*w)+"%"; el.style.top=(y*h)+"%"; el.style.width=w+"%"; el.style.height=h+"%"; el.style.fontSize=(320/cols)+"%"; };
-    if(ch==="G"){ const gm=document.createElement("div"); gm.className="gem"; gm.textContent="💎"; pos(gm); bd.parentElement.appendChild(gm); gemEls[x+","+y]=gm; }
-    if(ch==="X"){ const fl=document.createElement("div"); fl.className="flag"; fl.textContent="🏁"; pos(fl); bd.parentElement.appendChild(fl); }
+    if(ch==="G"){ const gm=document.createElement("div"); gm.className="gem"; gm.textContent="💎"; pos(gm); wrap.appendChild(gm); gemEls[x+","+y]=gm; }
+    if(ch==="X"){ const fl=document.createElement("div"); fl.className="flag"; fl.textContent="🏁"; pos(fl); wrap.appendChild(fl); }
   }
-  botEl = document.createElement("div"); botEl.className="bot"; botEl.textContent="🤖";
+  botEl = document.createElement("div"); botEl.className="bot is-idle"; botEl.innerHTML = '<span class="bot-face">🤖</span>';
   botEl.style.width = w+"%"; botEl.style.height = h+"%"; botEl.style.fontSize=(300/cols)+"%";
-  bd.parentElement.appendChild(botEl);
+  wrap.appendChild(botEl);
   drawFrame({x:lv.start.x, y:lv.start.y, d:lv.start.d, gems:null});
 }
 function drawFrame(fr){
   const lv = L(), rows = lv.grid.length, cols = Math.max(...lv.grid.map(r=>r.length));
+  const prev = lastFrame;
   botEl.style.left = (fr.x*100/cols)+"%";
   botEl.style.top  = (fr.y*100/rows)+"%";
-  botEl.style.transform = `rotate(${[0,90,180,270][fr.d]||0}deg) scaleX(${fr.d===2?-1:1}) rotate(${fr.d===2?180:0}deg)`;
-  botEl.style.transform = fr.d===2 ? "scaleX(-1)" : "none";
+  botEl.style.transform = `rotate(${[0,90,180,270][fr.d]||0}deg)`;
+
+  let state = "idle";
+  if(prev){
+    const moved = prev.x!==fr.x || prev.y!==fr.y;
+    const turned = prev.d!==fr.d;
+    const prevG = Array.isArray(prev.gems) ? prev.gems.length : null;
+    const nowG = Array.isArray(fr.gems) ? fr.gems.length : null;
+    if(prevG!==null && nowG!==null && nowG < prevG){
+      state = "collect";
+      placeFx(fr.x, fr.y, "collect");
+      playSfx("collect");
+    } else if(moved) state = "move";
+    else if(turned) state = "turn";
+
+    if(state === "move") playSfx("move");
+    if(state === "turn") playSfx("turn");
+  }
+  setRobotState(state);
+
   Object.entries(gemEls).forEach(([k,el])=>{
     el.classList.toggle("gone", fr.gems ? !fr.gems.includes(k) : false);
   });
   document.querySelectorAll(".block.run").forEach(b=>b.classList.remove("run"));
   if(fr.id){ const b = document.querySelector(`.block[data-id="${fr.id}"]`); if(b) b.classList.add("run"); }
+  lastFrame = {x:fr.x, y:fr.y, d:fr.d, gems:Array.isArray(fr.gems) ? [...fr.gems] : null};
 }
 
 /* =========================================================
@@ -600,8 +1163,10 @@ function setStatus(t, cls){ const s=$("status"); s.innerHTML=t; s.className="sta
 
 function run(){
   if(playing) return;
+  ensureAudio();
   const res = simulate();
   playing = true; $("btnRun").disabled = true;
+  setRobotState("idle");
   setStatus("Ejecutando…");
   let i = 0;
   const speed = +$("speed").value;
@@ -609,26 +1174,192 @@ function run(){
     if(i < res.frames.length){ drawFrame(res.frames[i++]); timer = setTimeout(tick, speed); }
     else{
       playing = false; $("btnRun").disabled = false;
-      if(res.win){ setStatus("✅ ¡Nivel resuelto!", "ok"); win(res.used); }
-      else setStatus(res.msg, "bad");
+      if(res.win){
+        setRobotState("win");
+        if(lastFrame) placeFx(lastFrame.x, lastFrame.y, "win");
+        playSfx("win");
+        setStatus("✅ ¡Nivel resuelto!", "ok");
+        win(res.used);
+      } else {
+        setRobotState("idle");
+        playSfx("error");
+        setStatus(res.msg, "bad");
+      }
     }
   };
   tick();
 }
-function resetBot(){ clearTimeout(timer); playing=false; $("btnRun").disabled=false; buildBoard(); setStatus("Robot en su posición inicial."); }
+function resetBot(){ clearTimeout(timer); playing=false; $("btnRun").disabled=false; buildBoard(); setRobotState("idle"); setStatus("Robot en su posición inicial."); }
 
 /* =========================================================
    9. MODALES: concepto, quiz, victoria, glosario
    ========================================================= */
 function modal(html){ $("modal").innerHTML = html; $("ov").hidden = false; }
-function closeModal(){ $("ov").hidden = true; }
+function closeModal(){ clearTourFocus(); $("ov").hidden = true; }
 
 function showConcept(){
-  const c = L().concept;
+  const lv = L(), c = lv.concept;
   modal(`<div class="eyebrow">Nivel ${li+1} · Concepto</div>
-    <h2>${c.t}</h2><p>${c.p}</p><pre>${esc(c.c)}</pre>
-    <div style="text-align:right;margin-top:16px"><button class="btn primary" id="okC">Entendido, a programar</button></div>`);
+    <h2>${c.t}</h2><p><b>Tiempo objetivo:</b> ${lv.time || "2-4 min"}</p><p>${c.p}</p><pre>${esc(c.c)}</pre>
+    <div class="modal-actions-right"><button class="btn primary" id="okC">Entendido, a programar</button></div>`);
   $("okC").onclick = closeModal;
+}
+
+function showSettings(){
+  modal(`<div class="eyebrow">Preferencias</div>
+    <h2>Ajustes de experiencia</h2>
+    <p>Personaliza apariencia, ritmo de animacion y volumen de efectos del juego.</p>
+    <div class="settings-grid">
+      <div class="settings-row">
+        <label for="setTheme">Tema</label>
+        <select id="setTheme" class="ui-select" aria-label="Tema">
+          <option value="dark">Oscuro</option>
+          <option value="light">Claro</option>
+        </select>
+      </div>
+      <div class="settings-row">
+        <label for="setMotion">Intensidad de animacion</label>
+        <select id="setMotion" class="ui-select" aria-label="Intensidad de animacion">
+          <option value="suave">Suave</option>
+          <option value="normal">Normal</option>
+          <option value="dinamica">Dinamica</option>
+        </select>
+      </div>
+      <div class="settings-row">
+        <label for="setSound">Sonido</label>
+        <input type="checkbox" id="setSound" />
+      </div>
+      <div class="settings-row stack">
+        <label>Preset de audio</label>
+        <div class="preset-actions">
+          <button class="btn tiny" id="presetSilent">Silencioso</button>
+          <button class="btn tiny" id="presetNormal">Normal</button>
+          <button class="btn tiny" id="presetArcade">Arcade</button>
+          <button class="btn tiny" id="presetSaveCustom">Guardar personalizado</button>
+          <button class="btn tiny" id="presetLoadCustom">Cargar personalizado</button>
+        </div>
+        <div id="customPresetState" class="settings-note">Sin preset personalizado</div>
+      </div>
+      <div class="settings-row stack">
+        <label>Volumen por efecto</label>
+        <div class="vol-list">
+          <div class="vol-row"><span>Movimiento</span><input id="vol_move" type="range" min="0" max="100" step="1"><b id="volOut_move">0</b><button class="btn tiny" id="test_move">▶</button></div>
+          <div class="vol-row"><span>Giro</span><input id="vol_turn" type="range" min="0" max="100" step="1"><b id="volOut_turn">0</b><button class="btn tiny" id="test_turn">▶</button></div>
+          <div class="vol-row"><span>Recolectar</span><input id="vol_collect" type="range" min="0" max="100" step="1"><b id="volOut_collect">0</b><button class="btn tiny" id="test_collect">▶</button></div>
+          <div class="vol-row"><span>Victoria</span><input id="vol_win" type="range" min="0" max="100" step="1"><b id="volOut_win">0</b><button class="btn tiny" id="test_win">▶</button></div>
+          <div class="vol-row"><span>Error</span><input id="vol_error" type="range" min="0" max="100" step="1"><b id="volOut_error">0</b><button class="btn tiny" id="test_error">▶</button></div>
+        </div>
+      </div>
+      <div class="settings-row stack">
+        <label>Avance del juego</label>
+        <div class="preset-actions">
+          <button class="btn tiny" id="progressSave">Guardar avance</button>
+          <button class="btn tiny" id="progressLoad">Cargar avance</button>
+          <button class="btn tiny" id="progressClear">Borrar avance</button>
+        </div>
+        <div id="progressStamp" class="settings-note">Ultimo guardado: Sin guardado</div>
+        <div id="progressState" class="settings-note">Gestiona tu progreso local en este navegador.</div>
+      </div>
+    </div>
+    <div class="modal-actions-right"><button class="btn" id="setReset">Restaurar</button><button class="btn primary" id="setClose">Listo</button></div>`);
+
+  updatePreferenceUI();
+  $("progressStamp").textContent = `Ultimo guardado: ${getSavedAtLabel()}`;
+
+  $("setTheme").onchange = e => {
+    prefs.theme = e.target.value;
+    applyPreferences();
+    savePrefs();
+  };
+  $("setMotion").onchange = e => {
+    prefs.motion = e.target.value;
+    applyPreferences();
+    savePrefs();
+  };
+  $("setSound").onchange = e => {
+    prefs.sound = !!e.target.checked;
+    if(prefs.sound) playTone(480, 0.05, "triangle", vol("win",0.03), 620);
+    applyPreferences();
+    savePrefs();
+  };
+
+  $("presetSilent").onclick = () => {
+    setAudioPreset("silencioso");
+    applyPreferences();
+    updatePreferenceUI();
+    savePrefs();
+  };
+  $("presetNormal").onclick = () => {
+    setAudioPreset("normal");
+    applyPreferences();
+    updatePreferenceUI();
+    savePrefs();
+    playSfx("collect");
+  };
+  $("presetArcade").onclick = () => {
+    setAudioPreset("arcade");
+    applyPreferences();
+    updatePreferenceUI();
+    savePrefs();
+    playSfx("win");
+  };
+  $("presetSaveCustom").onclick = () => {
+    saveCustomPreset();
+    $("progressState").textContent = "Preset personalizado guardado.";
+    playSfx("collect");
+  };
+  $("presetLoadCustom").onclick = () => {
+    const ok = loadCustomPreset();
+    updatePreferenceUI();
+    $("progressState").textContent = ok ? "Preset personalizado cargado." : "No hay preset personalizado guardado.";
+    if(ok) playSfx("win");
+  };
+
+  ["move","turn","collect","win","error"].forEach(k => {
+    const input = $("vol_"+k);
+    input.oninput = e => {
+      prefs.volumes[k] = +e.target.value;
+      updatePreferenceUI();
+      savePrefs();
+    };
+    const testBtn = $("test_"+k);
+    if(testBtn) testBtn.onclick = () => playSfx(k);
+  });
+
+  $("setReset").onclick = () => {
+    prefs = {...DEFAULT_PREFS, volumes:{...DEFAULT_PREFS.volumes}};
+    applyPreferences();
+    updatePreferenceUI();
+    savePrefs();
+  };
+
+  $("progressSave").onclick = () => {
+    const ok = saveProgress();
+    $("progressState").textContent = ok ? "Avance guardado correctamente." : "No se pudo guardar el avance.";
+    $("progressStamp").textContent = `Ultimo guardado: ${getSavedAtLabel()}`;
+    playSfx("collect");
+  };
+  $("progressLoad").onclick = () => {
+    const p = loadProgressData();
+    if(!p){
+      $("progressState").textContent = "No hay avance guardado.";
+      return;
+    }
+    applyProgress(p);
+    $("progressState").textContent = "Avance cargado. Actualizando nivel...";
+    $("progressStamp").textContent = `Ultimo guardado: ${getSavedAtLabel()}`;
+    closeModal();
+    loadLevel(li);
+    playSfx("win");
+  };
+  $("progressClear").onclick = () => {
+    clearProgress();
+    $("progressState").textContent = "Avance eliminado del navegador.";
+    $("progressStamp").textContent = "Ultimo guardado: Sin guardado";
+    playSfx("error");
+  };
+
+  $("setClose").onclick = closeModal;
 }
 
 function win(used){
@@ -636,11 +1367,12 @@ function win(used){
   const stars = used <= lv.par ? 3 : used <= lv.par+2 ? 2 : 1;
   score += stars; $("score").textContent = score;
   if(!learned.includes(li)) learned.push(li);
+  saveProgress();
   const q = lv.quiz;
   modal(`<div class="eyebrow">Nivel superado</div><h2>${lv.name} ✔</h2>
     <div class="stars">${"⭐".repeat(stars)}${"·".repeat(3-stars)}</div>
-    <p style="text-align:center">Usaste <b>${used}</b> bloques · solución experta: <b>${lv.par}</b></p>
-    <hr style="border:none;border-top:1px solid var(--line);margin:16px 0">
+    <p class="modal-center">Usaste <b>${used}</b> bloques · solución experta: <b>${lv.par}</b></p>
+    <hr class="modal-sep">
     <p><b>Comprueba lo aprendido:</b> ${q.q}</p>
     <div id="opts"></div><div id="fb"></div>`);
   const box = $("opts");
@@ -650,9 +1382,9 @@ function win(used){
       [...box.children].forEach(c=>c.disabled=true);
       b.classList.add(i===q.a ? "good" : "bad");
       if(i!==q.a) box.children[q.a].classList.add("good");
-      $("fb").innerHTML = `<p style="margin-top:12px;color:${i===q.a?'var(--cond)':'var(--oro)'}">
+      $("fb").innerHTML = `<p class="feedback ${i===q.a?'ok':'warn'}">
         ${i===q.a?"✔ Correcto. ":"↳ "}${q.e}</p>
-        <div style="text-align:right"><button class="btn primary" id="next">${li+1<LEVELS.length?"Siguiente nivel →":"🏆 Ver resultado final"}</button></div>`;
+        <div class="modal-actions-right tight"><button class="btn primary" id="next">${li+1<LEVELS.length?"Siguiente nivel →":"🏆 Ver resultado final"}</button></div>`;
       $("next").onclick = () => { closeModal(); li+1<LEVELS.length ? loadLevel(li+1) : finish(); };
     };
     box.appendChild(b);
@@ -660,11 +1392,13 @@ function win(used){
 }
 
 function finish(){
+  const totalTime = getTotalTimeEstimate();
   modal(`<div class="eyebrow">Fin del recorrido</div><h2>🏆 ¡Completaste Circuito!</h2>
     <div class="stars">${score} / ${LEVELS.length*3} ⭐</div>
+    <p class="modal-center"><b>⏱ Tiempo total estimado:</b> ${totalTime}</p>
     <p>Ya manejas los cimientos de cualquier lenguaje de programación: <b>secuencia, estado, bucles, condicionales y funciones</b>. Todo lo demás se construye sobre esto.</p>
-    <p style="color:var(--mut)">Siguiente paso natural: escribir esos mismos programas a mano en JavaScript o Python, sin bloques.</p>
-    <div style="text-align:right;margin-top:16px">
+    <p class="modal-muted">Siguiente paso natural: escribir esos mismos programas a mano en JavaScript o Python, sin bloques.</p>
+    <div class="modal-actions-right">
       <button class="btn" id="gl">📚 Repasar conceptos</button>
       <button class="btn primary" id="again">Jugar de nuevo</button></div>`);
   $("again").onclick = () => { score=0; $("score").textContent=0; closeModal(); loadLevel(0); };
@@ -678,7 +1412,7 @@ function glossary(){
       <span>${open?lv.concept.p.replace(/<[^>]+>/g,m=>m):"Supera el nivel "+(i+1)+" para desbloquearlo."}</span></div>`;
   }).join("");
   modal(`<div class="eyebrow">Glosario</div><h2>Conceptos de programación</h2>${items}
-    <div style="text-align:right"><button class="btn primary" id="cl">Cerrar</button></div>`);
+    <div class="modal-actions-right tight"><button class="btn primary" id="cl">Cerrar</button></div>`);
   $("cl").onclick = closeModal;
 }
 
@@ -687,10 +1421,14 @@ function glossary(){
    ========================================================= */
 function loadLevel(n){
   li = n; program = {main:[], func:[]}; sel = "main"; uid = 1;
+  const lv = L();
   $("lvNum").textContent = n+1; $("lvTot").textContent = LEVELS.length;
-  $("lvName").textContent = `Nivel ${n+1} · ${L().name}`;
+  $("lvTime").textContent = lv.time || "2-4 min";
+  $("courseTime").textContent = getTotalTimeEstimate();
+  $("lvName").textContent = `Nivel ${n+1} · ${lv.name}`;
   buildBoard(); render();
   setStatus("Arma tu programa y pulsa <b>Ejecutar</b>.");
+  saveProgress();
   showConcept();
 }
 
@@ -702,7 +1440,22 @@ $("btnGloss").onclick = glossary;
 $("ov").onclick = e => { if(e.target === $("ov")) closeModal(); };
 window.addEventListener("resize", () => { const f = {x:L().start.x,y:L().start.y,d:L().start.d,gems:null}; });
 
-loadLevel(0);
+initPreferenceControls();
+const persistedProgress = loadProgressData();
+if(persistedProgress){
+  applyProgress(persistedProgress);
+}
+loadLevel(li);
+if(pendingTour){
+  pendingTour = false;
+  const oldClose = $("okC") ? $("okC").onclick : null;
+  if($("okC")){
+    $("okC").onclick = () => {
+      if(typeof oldClose === "function") oldClose();
+      showQuickTour(0);
+    };
+  }
+}
 </script>
 </body>
 </html>
