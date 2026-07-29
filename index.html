@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Circuito — Aprende lógica de programación</title>
+<style>
+:root{
+  --bg:#0b1020; --bg2:#111a30; --panel:#16203a; --panel2:#1d2a49;
+  --line:#2a3a63; --txt:#e8eefc; --mut:#8fa3cc;
+  --accion:#3d7dff; --bucle:#ff8f3d; --cond:#31d19a; --func:#b06bff;
+  --oro:#ffd257; --rojo:#ff5d6c;
+  --mono:ui-monospace,"SFMono-Regular",Consolas,"Roboto Mono",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(1200px 700px at 15% -10%, #1a2b52 0%, var(--bg) 55%) fixed;
+  color:var(--txt);
+  font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  min-height:100vh; padding:18px;
+}
+h1,h2,h3{margin:0}
+.wrap{max-width:1180px;margin:0 auto}
+
+/* ---------- Encabezado ---------- */
+header{
+  display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+  background:linear-gradient(90deg,var(--panel),transparent);
+  border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-bottom:16px;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;
+  background:linear-gradient(135deg,var(--accion),var(--func));box-shadow:0 6px 18px #3d7dff44;
+}
+.brand h1{font-size:20px;letter-spacing:.5px}
+.brand p{margin:2px 0 0;font-size:12px;color:var(--mut)}
+.hdr-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{
+  background:var(--panel2);border:1px solid var(--line);border-radius:999px;
+  padding:6px 14px;font-size:13px;color:var(--mut)
+}
+.pill b{color:var(--txt)}
+button{font-family:inherit;cursor:pointer;border:none;color:inherit}
+.btn{
+  background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+  padding:8px 14px;font-size:13px;font-weight:bold;transition:.15s;
+}
+.btn:hover{background:#26365d;transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(135deg,var(--cond),#1aa877);color:#07231a;border-color:transparent}
+.btn.danger{color:var(--rojo)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+/* ---------- Layout ---------- */
+.grid-main{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media(max-width:900px){.grid-main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h3{font-size:13px;text-transform:uppercase;letter-spacing:1.4px;color:var(--mut);margin-bottom:10px}
+
+/* ---------- Tablero ---------- */
+.board-wrap{position:relative;width:100%;max-width:420px;margin:0 auto;aspect-ratio:1/1}
+.board{position:absolute;inset:0;display:grid;gap:3px}
+.cell{border-radius:6px;background:transparent}
+.cell.floor{background:#1e2a47;box-shadow:inset 0 0 0 1px #2b3c66}
+.cell.goal{background:linear-gradient(135deg,#2c5c47,#1e3f33);box-shadow:inset 0 0 0 2px var(--cond)}
+.cell.wall{background:#3a2438;box-shadow:inset 0 0 0 1px #6b3a55}
+.gem{position:absolute;display:grid;place-items:center;font-size:60%;transition:.2s;pointer-events:none}
+.gem.gone{opacity:0;transform:scale(.2)}
+.flag{position:absolute;display:grid;place-items:center;font-size:60%;pointer-events:none;opacity:.9}
+.bot{
+  position:absolute;display:grid;place-items:center;font-size:70%;
+  transition:left .18s linear, top .18s linear, transform .18s linear;
+  filter:drop-shadow(0 4px 8px #000a);
+}
+.status{
+  margin-top:12px;min-height:44px;border-radius:12px;padding:10px 14px;font-size:14px;
+  background:var(--panel2);border:1px solid var(--line);color:var(--mut);text-align:center
+}
+.status.ok{color:var(--cond);border-color:#245f48}
+.status.bad{color:var(--rojo);border-color:#5f2430}
+.controls{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.speed{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut)}
+input[type=range]{accent-color:var(--accion);width:90px}
+
+/* ---------- Paleta ---------- */
+.palette{display:flex;flex-wrap:wrap;gap:8px}
+.pbtn{
+  border-radius:10px;padding:8px 12px;font-size:13px;font-weight:bold;
+  background:var(--tone);color:#06101f;box-shadow:0 3px 0 #0004;transition:.12s
+}
+.pbtn:hover{transform:translateY(-2px)}
+.pbtn:active{transform:translateY(1px);box-shadow:none}
+
+/* ---------- Editor de bloques ---------- */
+.slot{
+  border:2px dashed #33456f;border-radius:12px;padding:8px;min-height:46px;
+  display:flex;flex-direction:column;gap:6px;transition:.15s;background:#111a30;
+}
+.slot.sel{border-color:var(--oro);background:#1a2440;box-shadow:0 0 0 3px #ffd25722}
+.slot .empty{color:#5d6f97;font-size:12px;text-align:center;padding:8px;font-style:italic}
+.block{border-radius:10px;overflow:hidden;border-left:5px solid var(--tone);background:var(--panel2)}
+.bhead{display:flex;align-items:center;gap:8px;padding:7px 10px;font-size:13px;font-weight:bold}
+.bhead .lbl{flex:1}
+.bhead .tag{color:var(--tone)}
+.block.run{outline:2px solid var(--oro);outline-offset:-2px;background:#2c3a5f}
+.del{background:none;font-size:15px;line-height:1;color:#6f80a8;padding:2px 4px;border-radius:6px}
+.del:hover{color:var(--rojo);background:#ffffff10}
+select,.num{
+  background:#0d1526;border:1px solid var(--line);color:var(--txt);border-radius:8px;
+  padding:3px 6px;font-family:inherit;font-size:12px
+}
+.bbody{padding:6px 8px 8px 10px;display:flex;flex-direction:column;gap:6px}
+.branch{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:1px;margin-left:2px}
+.editor-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:10px}
+.editor-meta .over{color:var(--rojo);font-weight:bold}
+pre.code{
+  background:#080d1a;border:1px solid var(--line);border-radius:12px;padding:12px;
+  font-family:var(--mono);font-size:12px;line-height:1.55;color:#c9d8ff;overflow:auto;max-height:190px;margin:0
+}
+.code .kw{color:#ff9ad5}.code .fn{color:#7fd0ff}.code .nm{color:var(--oro)}
+
+/* ---------- Modales ---------- */
+.overlay{
+  position:fixed;inset:0;background:#040713d9;backdrop-filter:blur(4px);
+  display:grid;place-items:center;padding:20px;z-index:50
+}
+.overlay[hidden]{display:none}
+.modal{
+  background:var(--panel);border:1px solid var(--line);border-radius:20px;
+  padding:24px;max-width:520px;width:100%;max-height:88vh;overflow:auto;
+  box-shadow:0 30px 80px #000a
+}
+.modal .eyebrow{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--oro)}
+.modal h2{font-size:22px;margin:6px 0 10px}
+.modal p{color:#c3d0ec;font-size:14px;line-height:1.6;margin:0 0 12px}
+.modal pre{
+  background:#080d1a;border-radius:10px;padding:12px;font-family:var(--mono);
+  font-size:12.5px;color:#9fe7c8;overflow:auto;border:1px solid var(--line)
+}
+.opt{
+  display:block;width:100%;text-align:left;margin-bottom:8px;padding:11px 14px;
+  background:var(--panel2);border:1px solid var(--line);border-radius:10px;font-size:14px;transition:.12s
+}
+.opt:hover{border-color:var(--accion)}
+.opt.good{border-color:var(--cond);background:#16382c}
+.opt.bad{border-color:var(--rojo);background:#3a1b23}
+.stars{font-size:30px;text-align:center;letter-spacing:6px;margin:6px 0 12px}
+.gloss{border-left:3px solid var(--func);padding:2px 0 2px 12px;margin-bottom:14px}
+.gloss b{color:var(--txt)}.gloss span{color:var(--mut);font-size:13px}
+footer{text-align:center;color:#5d6f97;font-size:12px;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="brand">
+    <div class="logo">🤖</div>
+    <div>
+      <h1>CIRCUITO</h1>
+      <p>Programa al robot. Aprende a pensar como programador.</p>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <span class="pill">Nivel <b id="lvNum">1</b>/<b id="lvTot">8</b></span>
+    <span class="pill">⭐ <b id="score">0</b></span>
+    <button class="btn" id="btnGloss">📚 Conceptos</button>
+    <button class="btn" id="btnHelp">💡 Concepto</button>
+  </div>
+</header>
+
+<div class="grid-main">
+
+  <!-- Columna izquierda: tablero -->
+  <div class="card">
+    <h3 id="lvName">Nivel</h3>
+    <div class="board-wrap"><div class="board" id="board"></div></div>
+    <div class="status" id="status">Arma tu programa y pulsa <b>Ejecutar</b>.</div>
+    <div class="controls">
+      <button class="btn primary" id="btnRun">▶ Ejecutar</button>
+      <button class="btn" id="btnReset">↺ Reiniciar robot</button>
+      <button class="btn danger" id="btnClear">🗑 Vaciar programa</button>
+      <label class="speed">Velocidad <input type="range" id="speed" min="60" max="480" value="240" step="20"></label>
+    </div>
+  </div>
+
+  <!-- Columna derecha: editor -->
+  <div class="card">
+    <h3>Bloques disponibles</h3>
+    <div class="palette" id="palette"></div>
+
+    <h3 style="margin-top:18px">Tu programa <span id="slotHint" style="text-transform:none;letter-spacing:0;color:var(--oro)"></span></h3>
+    <div id="mainSlot"></div>
+
+    <div id="funcZone" hidden>
+      <h3 style="margin-top:16px">Función <code style="color:var(--func)">miFuncion()</code></h3>
+      <div id="funcSlot"></div>
+    </div>
+
+    <div class="editor-meta">
+      <span>Bloques usados: <b id="used">0</b> / <span id="maxb">–</span></span>
+      <span>Solución experta: <b id="par">–</b> bloques</span>
+    </div>
+
+    <h3 style="margin-top:16px">Tu programa en JavaScript real</h3>
+    <pre class="code" id="jsout">// Añade bloques para ver el código</pre>
+  </div>
+</div>
+
+<footer>Hecho para dar los primeros pasos en programación · Sin instalaciones, sin librerías</footer>
+</div>
+
+<!-- Modal genérico -->
+<div class="overlay" id="ov" hidden><div class="modal" id="modal"></div></div>
+
+<script>
+/* =========================================================
+   1. DEFINICIÓN DE NIVELES
+   ========================================================= */
+const LEVELS = [
+{
+  name:"Secuencia",
+  concept:{
+    t:"La secuencia: una cosa después de otra",
+    p:"Un programa es una <b>lista de instrucciones que la computadora ejecuta en orden</b>, de arriba hacia abajo. Si cambias el orden, cambia el resultado. Nada más. Ese es el corazón de toda la programación.",
+    c:"robot.avanzar();\nrobot.avanzar();\nrobot.avanzar();  // llega a la meta"
+  },
+  grid:["    ","S..X","    "], start:{x:0,y:1,d:0},
+  allowed:["forward","left","right"], max:6, par:3,
+  quiz:{q:"Si escribes <code>avanzar()</code> y luego <code>girarDerecha()</code>, ¿qué hace el robot?",
+        o:["Gira y después avanza","Avanza y después gira","Las dos cosas al mismo tiempo"], a:1,
+        e:"Las instrucciones se ejecutan en orden: primero la de arriba."}
+},
+{
+  name:"Estado y dirección",
+  concept:{
+    t:"El estado: lo que el programa recuerda",
+    p:"El robot guarda datos: <b>dónde está</b> y <b>hacia dónde mira</b>. Eso es el <b>estado</b>. <code>avanzar()</code> no significa \"ir a la derecha\": significa \"ir hacia donde estoy mirando\". Por eso girar cambia el resultado de todo lo que viene después.",
+    c:"robot.avanzar();\nrobot.girarDerecha(); // cambia el estado\nrobot.avanzar();     // ahora va hacia abajo"
+  },
+  grid:["S.. ","  . ","  .X"], start:{x:0,y:0,d:0},
+  allowed:["forward","left","right"], max:12, par:7,
+  quiz:{q:"¿Por qué dos programas con las mismas instrucciones pueden dar resultados distintos?",
+        o:["Porque la computadora improvisa","Porque el orden cambia el estado","Porque los giros no cuentan"], a:1,
+        e:"Cada instrucción modifica el estado que reciben las siguientes."}
+},
+{
+  name:"Bucle: repetir",
+  concept:{
+    t:"El bucle: no te repitas",
+    p:"Escribir <code>avanzar()</code> diez veces funciona, pero es frágil y largo. Un <b>bucle</b> ejecuta un bloque de instrucciones <b>N veces</b>. En este nivel solo tienes 4 bloques: te obliga a usarlo.",
+    c:"for (let i = 0; i < 10; i++) {\n  robot.avanzar();\n}"
+  },
+  grid:["           ","S.........X","           "], start:{x:0,y:1,d:0},
+  allowed:["forward","left","right","repeat"], max:4, par:2,
+  quiz:{q:"<code>for (let i = 0; i &lt; 5; i++)</code> repite el bloque…",
+        o:["4 veces","5 veces","Infinitas veces"], a:1,
+        e:"i vale 0,1,2,3,4 → cinco vueltas."}
+},
+{
+  name:"Condicional: si",
+  concept:{
+    t:"El condicional: decidir en el momento",
+    p:"Un <b>condicional</b> ejecuta instrucciones <b>solo si una condición es verdadera</b>. Aquí no sabes de antemano en qué casillas hay gemas, así que preguntas en cada paso: <code>si hay gema → recógela</code>.",
+    c:"for (let i = 0; i < 9; i++) {\n  robot.avanzar();\n  if (robot.hayGema()) {\n    robot.recoger();\n  }\n}"
+  },
+  grid:["          ","S.G.G..G.X","          "], start:{x:0,y:1,d:0},
+  allowed:["forward","left","right","collect","repeat","if"], max:6, par:4,
+  quiz:{q:"Si la condición de un <code>if</code> es falsa…",
+        o:["El programa se detiene","Se salta ese bloque y sigue","Se repite hasta ser verdadera"], a:1,
+        e:"El if solo decide si entrar o no; el programa continúa igual."}
+},
+{
+  name:"Bucle: mientras",
+  concept:{
+    t:"Mientras: repetir sin saber cuántas veces",
+    p:"<code>for</code> sirve cuando conoces el número de vueltas. <code>while</code> (mientras) repite <b>mientras una condición siga siendo verdadera</b>, aunque no sepas cuántas veces será. Cuidado: si la condición nunca se vuelve falsa, tienes un <b>bucle infinito</b>.",
+    c:"while (robot.hayCamino()) {\n  robot.avanzar();\n  if (robot.hayGema()) robot.recoger();\n}"
+  },
+  grid:["          ","S...G..G.X","          "], start:{x:0,y:1,d:0},
+  allowed:["forward","left","right","collect","if","while"], max:6, par:4,
+  quiz:{q:"¿Cuándo conviene <code>while</code> en vez de <code>for</code>?",
+        o:["Cuando no sabes cuántas repeticiones harán falta","Cuando hay pocas repeticiones","Nunca, son iguales"], a:0,
+        e:"for cuenta vueltas conocidas; while depende de una condición."}
+},
+{
+  name:"Funciones",
+  concept:{
+    t:"Funciones: dale nombre a una idea",
+    p:"Una <b>función</b> agrupa varias instrucciones bajo un nombre. La escribes una vez y la <b>llamas</b> las veces que quieras. Detecta el patrón que se repite en la escalera y guárdalo en <code>miFuncion()</code>.",
+    c:"function miFuncion() {\n  robot.avanzar();\n  robot.girarDerecha();\n  robot.avanzar();\n  robot.girarIzquierda();\n}\n\nfor (let i = 0; i < 5; i++) miFuncion();"
+  },
+  grid:["S.    "," ..   ","  ..  ","   .. ","    ..","     X"], start:{x:0,y:0,d:0},
+  allowed:["forward","left","right","collect","repeat","if","call"], max:4, par:6, func:true, funcMax:6,
+  quiz:{q:"La principal ventaja de una función es…",
+        o:["Que el programa corre más rápido","Reutilizar lógica y cambiarla en un solo lugar","Que ocupa más líneas"], a:1,
+        e:"Nombras una idea una vez y la reutilizas; si cambia, la corriges una sola vez."}
+},
+{
+  name:"Si / Sino",
+  concept:{
+    t:"Si… sino: dos caminos posibles",
+    p:"<code>if / else</code> elige entre <b>dos alternativas</b>: una si la condición es verdadera y otra si es falsa. Combinado con <code>while</code> obtienes un <b>algoritmo</b> que funciona sin conocer el mapa: <i>mientras no llegue a la meta, si hay camino avanza, sino gira</i>.",
+    c:"while (!robot.enMeta()) {\n  if (robot.hayCamino()) {\n    robot.avanzar();\n  } else {\n    robot.girarDerecha();\n  }\n}"
+  },
+  grid:["S.G..",".   .",".   G",".   .","X...."], start:{x:0,y:0,d:0},
+  allowed:["forward","left","right","collect","repeat","if","ifelse","while"], max:9, par:7,
+  quiz:{q:"En un <code>if/else</code>, ¿cuántos bloques se ejecutan?",
+        o:["Los dos","Ninguno","Exactamente uno de los dos"], a:2,
+        e:"Se ejecuta la rama verdadera o la falsa, nunca ambas."}
+},
+{
+  name:"Desafío final",
+  concept:{
+    t:"Todo junto: descomponer el problema",
+    p:"Programar es <b>partir un problema grande en piezas pequeñas</b>: encuentra el patrón que se repite, guárdalo en una <b>función</b>, repítelo con un <b>bucle</b> y usa un <b>condicional</b> para reaccionar a lo que encuentres. Eso es todo lo que has aprendido, funcionando junto.",
+    c:"function miFuncion() { /* un escalón */ }\n\nfor (let i = 0; i < 6; i++) {\n  miFuncion();\n  if (robot.hayGema()) robot.recoger();\n}"
+  },
+  grid:["S.     "," G.    ","  ..   ","   G.  ","    .. ","     G.","      X"], start:{x:0,y:0,d:0},
+  allowed:["forward","left","right","collect","repeat","if","ifelse","while","call"], max:6, par:8, func:true, funcMax:6,
+  quiz:{q:"¿Cuál es la mejor estrategia frente a un problema grande?",
+        o:["Escribirlo todo de corrido","Buscar el patrón repetido y descomponerlo","Probar al azar hasta que salga"], a:1,
+        e:"Descomponer y reutilizar: menos código, menos errores, más claro."}
+}
+];
+
+/* =========================================================
+   2. CATÁLOGO DE BLOQUES
+   ========================================================= */
+const CONDS = {path:"hay camino", wall:"hay muro", gem:"hay gema", goal:"no estoy en la meta"};
+const CONDJS = {path:"robot.hayCamino()", wall:"robot.hayMuro()", gem:"robot.hayGema()", goal:"!robot.enMeta()"};
+const B = {
+  forward:{lbl:"Avanzar",      tone:"var(--accion)", cat:"acción"},
+  left:   {lbl:"Girar ⟲",      tone:"var(--accion)", cat:"acción"},
+  right:  {lbl:"Girar ⟳",      tone:"var(--accion)", cat:"acción"},
+  collect:{lbl:"Recoger 💎",   tone:"var(--accion)", cat:"acción"},
+  repeat: {lbl:"Repetir N veces", tone:"var(--bucle)", cat:"bucle", box:1},
+  while:  {lbl:"Mientras",     tone:"var(--bucle)", cat:"bucle", box:1, cond:1},
+  if:     {lbl:"Si",           tone:"var(--cond)",  cat:"condicional", box:1, cond:1},
+  ifelse: {lbl:"Si / Sino",    tone:"var(--cond)",  cat:"condicional", box:2, cond:1},
+  call:   {lbl:"Llamar miFuncion()", tone:"var(--func)", cat:"función"}
+};
+
+/* =========================================================
+   3. ESTADO GLOBAL
+   ========================================================= */
+let li = 0;
+let program = {main:[], func:[]};
+let sel = "main";
+let uid = 1;
+let score = 0;
+let playing = false, timer = null;
+const learned = [];
+
+const $ = id => document.getElementById(id);
+const L = () => LEVELS[li];
+
+/* =========================================================
+   4. UTILIDADES SOBRE EL ÁRBOL DE BLOQUES
+   ========================================================= */
+function walk(list, fn){ for(const n of list){ fn(n); if(n.children) walk(n.children, fn); if(n.elseChildren) walk(n.elseChildren, fn);} }
+function findNode(id){ let r=null; walk(program.main,n=>{if(n.id===id)r=n}); walk(program.func,n=>{if(n.id===id)r=n}); return r; }
+function getList(key){
+  if(key==="main") return program.main;
+  if(key==="func") return program.func;
+  const [id,br] = key.split(":");
+  const n = findNode(id); if(!n) return null;
+  return br==="else" ? n.elseChildren : n.children;
+}
+function removeNode(id){
+  const scrub = list => { const i = list.findIndex(n=>n.id===id);
+    if(i>=0){ list.splice(i,1); return true; }
+    for(const n of list){ if(n.children&&scrub(n.children)) return true; if(n.elseChildren&&scrub(n.elseChildren)) return true; }
+    return false; };
+  scrub(program.main) || scrub(program.func);
+}
+function count(list){ let c=0; walk(list, ()=>c++); return c; }
+
+/* =========================================================
+   5. RENDER DEL EDITOR
+   ========================================================= */
+function addBlock(type){
+  const list = getList(sel); if(!list) { sel="main"; return addBlock(type); }
+  const n = {id:"b"+(uid++), type};
+  if(type==="repeat") n.n = 4;
+  if(B[type].cond) n.cond = type==="while" ? "path" : "gem";
+  if(B[type].box){ n.children = []; if(B[type].box===2) n.elseChildren = []; }
+  list.push(n);
+  render();
+}
+
+function renderSlot(list, key){
+  const el = document.createElement("div");
+  el.className = "slot" + (sel===key ? " sel" : "");
+  el.onclick = e => { e.stopPropagation(); sel = key; render(); };
+  if(!list.length){
+    const p = document.createElement("div");
+    p.className = "empty";
+    p.textContent = sel===key ? "▼ los bloques nuevos entran aquí" : "vacío — toca para escribir aquí";
+    el.appendChild(p);
+  }
+  list.forEach(n => el.appendChild(renderBlock(n)));
+  return el;
+}
+
+function renderBlock(n){
+  const meta = B[n.type];
+  const b = document.createElement("div");
+  b.className = "block"; b.dataset.id = n.id;
+  b.style.setProperty("--tone", meta.tone);
+
+  const h = document.createElement("div"); h.className = "bhead";
+  const lbl = document.createElement("span"); lbl.className = "lbl";
+  lbl.innerHTML = `<span class="tag">${n.type==="repeat"?"Repetir":n.type==="while"?"Mientras":n.type==="if"?"Si":n.type==="ifelse"?"Si":""}</span> `;
+  if(!meta.box) lbl.textContent = meta.lbl;
+  h.appendChild(lbl);
+
+  if(n.type==="repeat"){
+    const s = document.createElement("select");
+    for(let i=1;i<=12;i++){ const o=document.createElement("option"); o.value=i; o.textContent=i; if(i===n.n)o.selected=true; s.appendChild(o); }
+    s.onchange = e => { n.n = +e.target.value; render(); };
+    s.onclick = e => e.stopPropagation();
+    h.appendChild(s);
+    const t = document.createElement("span"); t.textContent = "veces"; t.style.fontWeight="normal"; h.appendChild(t);
+  }
+  if(meta.cond){
+    const s = document.createElement("select");
+    const opts = n.type==="while" ? ["path","goal","gem"] : ["gem","path","wall"];
+    opts.forEach(c=>{ const o=document.createElement("option"); o.value=c; o.textContent=CONDS[c]; if(c===n.cond)o.selected=true; s.appendChild(o); });
+    s.onchange = e => { n.cond = e.target.value; render(); };
+    s.onclick = e => e.stopPropagation();
+    h.appendChild(s);
+  }
+  const d = document.createElement("button"); d.className="del"; d.textContent="✕"; d.title="Eliminar bloque";
+  d.onclick = e => { e.stopPropagation(); removeNode(n.id); if(sel.startsWith(n.id)) sel="main"; render(); };
+  h.appendChild(d);
+  b.appendChild(h);
+
+  if(meta.box){
+    const body = document.createElement("div"); body.className="bbody";
+    if(meta.box===2){ const t=document.createElement("div"); t.className="branch"; t.textContent="entonces"; body.appendChild(t); }
+    body.appendChild(renderSlot(n.children, n.id+":children"));
+    if(meta.box===2){
+      const t=document.createElement("div"); t.className="branch"; t.textContent="sino"; body.appendChild(t);
+      body.appendChild(renderSlot(n.elseChildren, n.id+":else"));
+    }
+    b.appendChild(body);
+  }
+  return b;
+}
+
+function render(){
+  const lv = L();
+  // paleta
+  const pal = $("palette"); pal.innerHTML = "";
+  lv.allowed.forEach(t=>{
+    const btn = document.createElement("button");
+    btn.className = "pbtn"; btn.style.setProperty("--tone", B[t].tone);
+    btn.textContent = "+ " + B[t].lbl;
+    btn.onclick = () => addBlock(t);
+    pal.appendChild(btn);
+  });
+  // editor
+  $("mainSlot").innerHTML = ""; $("mainSlot").appendChild(renderSlot(program.main, "main"));
+  $("funcZone").hidden = !lv.func;
+  if(lv.func){ $("funcSlot").innerHTML=""; $("funcSlot").appendChild(renderSlot(program.func, "func")); }
+  $("slotHint").textContent = sel==="main" ? "" : (sel==="func" ? "— escribiendo dentro de miFuncion()" : "— escribiendo dentro de un bloque");
+
+  // contadores
+  const usedMain = count(program.main), usedFunc = count(program.func);
+  const over = usedMain > lv.max || (lv.func && usedFunc > (lv.funcMax||99));
+  $("used").textContent = lv.func ? `${usedMain}+${usedFunc}` : usedMain;
+  $("used").className = over ? "over" : "";
+  $("maxb").textContent = lv.func ? `${lv.max}+${lv.funcMax}` : lv.max;
+  $("par").textContent = lv.par;
+  $("btnRun").disabled = over || (!usedMain);
+  if(over) setStatus("Te pasaste del límite de bloques. Busca una solución más corta.", "bad");
+
+  // código
+  const js = toJS();
+  $("jsout").innerHTML = js || "// Añade bloques para ver el código";
+}
+
+/* =========================================================
+   6. GENERACIÓN DE CÓDIGO JAVASCRIPT
+   ========================================================= */
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+function body(list, ind){
+  if(!list.length) return ind+'<span style="color:#4d5f88">// vacío</span>';
+  return list.map(n=>line(n,ind)).join("\n");
+}
+function line(n, i){
+  const k = s => `<span class="kw">${s}</span>`, f = s => `<span class="fn">${s}</span>`, m = s => `<span class="nm">${s}</span>`;
+  switch(n.type){
+    case "forward": return i+`robot.${f("avanzar")}();`;
+    case "left":    return i+`robot.${f("girarIzquierda")}();`;
+    case "right":   return i+`robot.${f("girarDerecha")}();`;
+    case "collect": return i+`robot.${f("recoger")}();`;
+    case "call":    return i+`${f("miFuncion")}();`;
+    case "repeat":  return i+`${k("for")} (${k("let")} i = 0; i &lt; ${m(n.n)}; i++) {\n`+body(n.children,i+"  ")+"\n"+i+"}";
+    case "while":   return i+`${k("while")} (${esc(CONDJS[n.cond])}) {\n`+body(n.children,i+"  ")+"\n"+i+"}";
+    case "if":      return i+`${k("if")} (${esc(CONDJS[n.cond])}) {\n`+body(n.children,i+"  ")+"\n"+i+"}";
+    case "ifelse":  return i+`${k("if")} (${esc(CONDJS[n.cond])}) {\n`+body(n.children,i+"  ")+"\n"+i+`} ${k("else")} {\n`+body(n.elseChildren,i+"  ")+"\n"+i+"}";
+  }
+}
+function toJS(){
+  let out = "";
+  if(L().func && program.func.length)
+    out += `<span class="kw">function</span> <span class="fn">miFuncion</span>() {\n`+body(program.func,"  ")+"\n}\n\n";
+  if(program.main.length) out += body(program.main,"");
+  return out;
+}
+
+/* =========================================================
+   7. TABLERO
+   ========================================================= */
+const DX=[1,0,-1,0], DY=[0,1,0,-1];
+let botEl, gemEls = {};
+
+function buildBoard(){
+  const lv = L(), g = lv.grid, rows = g.length, cols = Math.max(...g.map(r=>r.length));
+  const bd = $("board"); bd.innerHTML = "";
+  bd.style.gridTemplateColumns = `repeat(${cols},1fr)`;
+  bd.style.gridTemplateRows = `repeat(${rows},1fr)`;
+  const w = 100/cols, h = 100/rows;
+  gemEls = {};
+  for(let y=0;y<rows;y++) for(let x=0;x<cols;x++){
+    const ch = (g[y]||"")[x] || " ";
+    const c = document.createElement("div");
+    c.className = "cell " + (ch===" "?"void":ch==="#"?"wall":ch==="X"?"goal":"floor");
+    bd.appendChild(c);
+    const pos = el => { el.style.left=(x*w)+"%"; el.style.top=(y*h)+"%"; el.style.width=w+"%"; el.style.height=h+"%"; el.style.fontSize=(320/cols)+"%"; };
+    if(ch==="G"){ const gm=document.createElement("div"); gm.className="gem"; gm.textContent="💎"; pos(gm); bd.parentElement.appendChild(gm); gemEls[x+","+y]=gm; }
+    if(ch==="X"){ const fl=document.createElement("div"); fl.className="flag"; fl.textContent="🏁"; pos(fl); bd.parentElement.appendChild(fl); }
+  }
+  botEl = document.createElement("div"); botEl.className="bot"; botEl.textContent="🤖";
+  botEl.style.width = w+"%"; botEl.style.height = h+"%"; botEl.style.fontSize=(300/cols)+"%";
+  bd.parentElement.appendChild(botEl);
+  drawFrame({x:lv.start.x, y:lv.start.y, d:lv.start.d, gems:null});
+}
+function drawFrame(fr){
+  const lv = L(), rows = lv.grid.length, cols = Math.max(...lv.grid.map(r=>r.length));
+  botEl.style.left = (fr.x*100/cols)+"%";
+  botEl.style.top  = (fr.y*100/rows)+"%";
+  botEl.style.transform = `rotate(${[0,90,180,270][fr.d]||0}deg) scaleX(${fr.d===2?-1:1}) rotate(${fr.d===2?180:0}deg)`;
+  botEl.style.transform = fr.d===2 ? "scaleX(-1)" : "none";
+  Object.entries(gemEls).forEach(([k,el])=>{
+    el.classList.toggle("gone", fr.gems ? !fr.gems.includes(k) : false);
+  });
+  document.querySelectorAll(".block.run").forEach(b=>b.classList.remove("run"));
+  if(fr.id){ const b = document.querySelector(`.block[data-id="${fr.id}"]`); if(b) b.classList.add("run"); }
+}
+
+/* =========================================================
+   8. INTÉRPRETE / SIMULADOR
+   ========================================================= */
+function simulate(){
+  const lv = L(), g = lv.grid;
+  let x = lv.start.x, y = lv.start.y, d = lv.start.d;
+  const gems = new Set();
+  g.forEach((r,j)=>[...r].forEach((c,i)=>{ if(c==="G") gems.add(i+","+j); }));
+  const at = (i,j) => (g[j]||"")[i] || " ";
+  const walk_ = (i,j) => { const c = at(i,j); return c!==" " && c!=="#"; };
+  const frames = []; let steps = 0; let err = null;
+  const push = id => frames.push({x, y, d, gems:[...gems], id});
+  const ahead = () => [x+DX[d], y+DY[d]];
+  const test = c => {
+    if(c==="path"){ const [a,b]=ahead(); return walk_(a,b); }
+    if(c==="wall"){ const [a,b]=ahead(); return !walk_(a,b); }
+    if(c==="gem")  return gems.has(x+","+y);
+    if(c==="goal") return at(x,y)!=="X";
+  };
+  function exec(list, dep){
+    for(const n of list){
+      if(++steps > 2000) throw {m:"⚠️ Demasiados pasos: revisa si tienes un bucle infinito."};
+      switch(n.type){
+        case "forward": { const [a,b]=ahead(); if(!walk_(a,b)){ push(n.id); throw {m:"💥 ¡Chocaste contra un muro!"}; } x=a; y=b; push(n.id); break; }
+        case "left":  d=(d+3)%4; push(n.id); break;
+        case "right": d=(d+1)%4; push(n.id); break;
+        case "collect": if(gems.has(x+","+y)) gems.delete(x+","+y); push(n.id); break;
+        case "repeat": push(n.id); for(let k=0;k<n.n;k++) exec(n.children, dep+1); break;
+        case "if": push(n.id); if(test(n.cond)) exec(n.children, dep+1); break;
+        case "ifelse": push(n.id); if(test(n.cond)) exec(n.children, dep+1); else exec(n.elseChildren, dep+1); break;
+        case "while": { push(n.id); let gd=0;
+          while(test(n.cond)){ if(++gd>400) throw {m:"♾️ Bucle infinito: la condición nunca se vuelve falsa."}; exec(n.children, dep+1); push(n.id); }
+          break; }
+        case "call": if(dep>10) throw {m:"⚠️ Demasiadas llamadas anidadas."}; push(n.id); exec(program.func, dep+1); break;
+      }
+    }
+  }
+  try{ exec(program.main, 0); } catch(e){ err = e.m || "Error inesperado."; }
+  const win = !err && at(x,y)==="X" && gems.size===0;
+  let msg = err;
+  if(!win && !err) msg = gems.size ? "💎 Te faltan gemas por recoger." : "🏁 El programa terminó, pero no llegaste a la meta.";
+  return {frames, win, msg, used: count(program.main)+count(program.func)};
+}
+
+function setStatus(t, cls){ const s=$("status"); s.innerHTML=t; s.className="status"+(cls?" "+cls:""); }
+
+function run(){
+  if(playing) return;
+  const res = simulate();
+  playing = true; $("btnRun").disabled = true;
+  setStatus("Ejecutando…");
+  let i = 0;
+  const speed = +$("speed").value;
+  const tick = () => {
+    if(i < res.frames.length){ drawFrame(res.frames[i++]); timer = setTimeout(tick, speed); }
+    else{
+      playing = false; $("btnRun").disabled = false;
+      if(res.win){ setStatus("✅ ¡Nivel resuelto!", "ok"); win(res.used); }
+      else setStatus(res.msg, "bad");
+    }
+  };
+  tick();
+}
+function resetBot(){ clearTimeout(timer); playing=false; $("btnRun").disabled=false; buildBoard(); setStatus("Robot en su posición inicial."); }
+
+/* =========================================================
+   9. MODALES: concepto, quiz, victoria, glosario
+   ========================================================= */
+function modal(html){ $("modal").innerHTML = html; $("ov").hidden = false; }
+function closeModal(){ $("ov").hidden = true; }
+
+function showConcept(){
+  const c = L().concept;
+  modal(`<div class="eyebrow">Nivel ${li+1} · Concepto</div>
+    <h2>${c.t}</h2><p>${c.p}</p><pre>${esc(c.c)}</pre>
+    <div style="text-align:right;margin-top:16px"><button class="btn primary" id="okC">Entendido, a programar</button></div>`);
+  $("okC").onclick = closeModal;
+}
+
+function win(used){
+  const lv = L();
+  const stars = used <= lv.par ? 3 : used <= lv.par+2 ? 2 : 1;
+  score += stars; $("score").textContent = score;
+  if(!learned.includes(li)) learned.push(li);
+  const q = lv.quiz;
+  modal(`<div class="eyebrow">Nivel superado</div><h2>${lv.name} ✔</h2>
+    <div class="stars">${"⭐".repeat(stars)}${"·".repeat(3-stars)}</div>
+    <p style="text-align:center">Usaste <b>${used}</b> bloques · solución experta: <b>${lv.par}</b></p>
+    <hr style="border:none;border-top:1px solid var(--line);margin:16px 0">
+    <p><b>Comprueba lo aprendido:</b> ${q.q}</p>
+    <div id="opts"></div><div id="fb"></div>`);
+  const box = $("opts");
+  q.o.forEach((txt,i)=>{
+    const b = document.createElement("button"); b.className="opt"; b.innerHTML = txt;
+    b.onclick = () => {
+      [...box.children].forEach(c=>c.disabled=true);
+      b.classList.add(i===q.a ? "good" : "bad");
+      if(i!==q.a) box.children[q.a].classList.add("good");
+      $("fb").innerHTML = `<p style="margin-top:12px;color:${i===q.a?'var(--cond)':'var(--oro)'}">
+        ${i===q.a?"✔ Correcto. ":"↳ "}${q.e}</p>
+        <div style="text-align:right"><button class="btn primary" id="next">${li+1<LEVELS.length?"Siguiente nivel →":"🏆 Ver resultado final"}</button></div>`;
+      $("next").onclick = () => { closeModal(); li+1<LEVELS.length ? loadLevel(li+1) : finish(); };
+    };
+    box.appendChild(b);
+  });
+}
+
+function finish(){
+  modal(`<div class="eyebrow">Fin del recorrido</div><h2>🏆 ¡Completaste Circuito!</h2>
+    <div class="stars">${score} / ${LEVELS.length*3} ⭐</div>
+    <p>Ya manejas los cimientos de cualquier lenguaje de programación: <b>secuencia, estado, bucles, condicionales y funciones</b>. Todo lo demás se construye sobre esto.</p>
+    <p style="color:var(--mut)">Siguiente paso natural: escribir esos mismos programas a mano en JavaScript o Python, sin bloques.</p>
+    <div style="text-align:right;margin-top:16px">
+      <button class="btn" id="gl">📚 Repasar conceptos</button>
+      <button class="btn primary" id="again">Jugar de nuevo</button></div>`);
+  $("again").onclick = () => { score=0; $("score").textContent=0; closeModal(); loadLevel(0); };
+  $("gl").onclick = glossary;
+}
+
+function glossary(){
+  const items = LEVELS.map((lv,i)=>{
+    const open = learned.includes(i) || i<=li;
+    return `<div class="gloss"><b>${open?lv.concept.t:"🔒 Bloqueado"}</b><br>
+      <span>${open?lv.concept.p.replace(/<[^>]+>/g,m=>m):"Supera el nivel "+(i+1)+" para desbloquearlo."}</span></div>`;
+  }).join("");
+  modal(`<div class="eyebrow">Glosario</div><h2>Conceptos de programación</h2>${items}
+    <div style="text-align:right"><button class="btn primary" id="cl">Cerrar</button></div>`);
+  $("cl").onclick = closeModal;
+}
+
+/* =========================================================
+   10. CICLO DE NIVEL
+   ========================================================= */
+function loadLevel(n){
+  li = n; program = {main:[], func:[]}; sel = "main"; uid = 1;
+  $("lvNum").textContent = n+1; $("lvTot").textContent = LEVELS.length;
+  $("lvName").textContent = `Nivel ${n+1} · ${L().name}`;
+  buildBoard(); render();
+  setStatus("Arma tu programa y pulsa <b>Ejecutar</b>.");
+  showConcept();
+}
+
+$("btnRun").onclick = run;
+$("btnReset").onclick = resetBot;
+$("btnClear").onclick = () => { program={main:[],func:[]}; sel="main"; resetBot(); render(); };
+$("btnHelp").onclick = showConcept;
+$("btnGloss").onclick = glossary;
+$("ov").onclick = e => { if(e.target === $("ov")) closeModal(); };
+window.addEventListener("resize", () => { const f = {x:L().start.x,y:L().start.y,d:L().start.d,gems:null}; });
+
+loadLevel(0);
+</script>
+</body>
+</html>
