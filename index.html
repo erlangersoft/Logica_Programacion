@@ -245,8 +245,13 @@ pre.code{
 .opt.good{border-color:var(--cond);background:#16382c}
 .opt.bad{border-color:var(--rojo);background:#3a1b23}
 .stars{font-size:30px;text-align:center;letter-spacing:6px;margin:6px 0 12px}
-.gloss{border-left:3px solid var(--func);padding:2px 0 2px 12px;margin-bottom:14px}
-.gloss b{color:var(--txt)}.gloss span{color:var(--mut);font-size:13px}
+.gloss{border-left:3px solid var(--func);padding:10px 12px;margin-bottom:10px;background:#ffffff08;border-radius:0 10px 10px 0}
+.gloss-head{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;margin-bottom:5px}
+.gloss-level{color:#bba7ff!important;font-family:var(--mono);font-size:11px!important;font-weight:800;letter-spacing:.07em}
+.gloss b{color:var(--txt)}.gloss p{margin:0;color:var(--mut);font-size:13px}
+.gloss-state{padding:3px 7px;border:1px solid #ffffff18;border-radius:999px;color:#9fe7c8!important;font-size:10px!important;font-weight:800}
+.gloss.locked{border-left-color:#64748b;opacity:.78}
+.gloss.locked .gloss-state{color:#cbd5e1!important}
 footer{text-align:center;color:#5d6f97;font-size:12px;margin-top:18px}
 
 @keyframes sceneIn{from{opacity:.3;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -280,7 +285,7 @@ footer{text-align:center;color:#5d6f97;font-size:12px;margin-top:18px}
     </div>
   </div>
   <div class="hdr-right">
-    <span class="pill">Nivel <b id="lvNum">1</b>/<b id="lvTot">8</b></span>
+    <span class="pill">Nivel <b id="lvNum">1</b>/<b id="lvTot">20</b></span>
     <span class="pill">⏱ <b id="lvTime">1-2 min</b></span>
     <span class="pill">Curso <b id="courseTime">--</b></span>
     <span class="pill">⭐ <b id="score">0</b></span>
@@ -562,6 +567,62 @@ const LEVELS = [
   quiz:{q:"¿Qué distingue a un buen algoritmo en este nivel?",
         o:["Ser largo y detallado","Adaptarse al estado y minimizar repetición","Usar la mayor cantidad de bloques posible"], a:1,
         e:"Un buen algoritmo combina adaptación, simplicidad y reutilización."}
+},
+{
+  name:"M6 · Depuración estratégica",
+  time:"5-7 min",
+  concept:{
+    t:"Depurar: encontrar la primera causa",
+    p:"Cuando un programa falla, no conviene cambiar bloques al azar. <b>Depurar</b> significa observar el estado paso a paso, localizar la primera instrucción incorrecta y corregir la causa, no solo el síntoma.",
+    c:"// Traza el estado después de cada decisión\nwhile (!robot.enMeta()) {\n  if (robot.hayGema()) robot.recoger();\n  if (robot.hayCamino()) robot.avanzar();\n  else robot.girarDerecha();\n}"
+  },
+  grid:["S..G...","      .","G.....G",".      ","X....G."], start:{x:0,y:0,d:0},
+  allowed:["forward","left","right","collect","if","ifelse","while"], max:9, par:7,
+  quiz:{q:"¿Cuál es la mejor primera acción al depurar?",
+        o:["Cambiar varios bloques a la vez","Localizar el primer estado inesperado","Borrar todo y comenzar sin observar"], a:1,
+        e:"El primer estado incorrecto suele revelar qué instrucción originó el problema."}
+},
+{
+  name:"M6 · Abstracción avanzada",
+  time:"6-8 min",
+  concept:{
+    t:"Abstraer: conservar la idea importante",
+    p:"Una buena función oculta detalles y expresa una intención. En vez de pensar en cuatro movimientos separados, puedes pensar en <b>subirEscalon()</b>. Esa capacidad de nombrar patrones es la <b>abstracción</b>.",
+    c:"function miFuncion() {\n  robot.avanzar();\n  robot.girarDerecha();\n  robot.avanzar();\n  robot.girarIzquierda();\n}\n\nfor (let i = 0; i < 7; i++) miFuncion();"
+  },
+  grid:["S.       "," G.      ","  ..     ","   G.    ","    ..   ","     G.  ","      .. ","       .X"], start:{x:0,y:0,d:0},
+  allowed:["forward","left","right","collect","if","repeat","call"], max:7, par:7, func:true, funcMax:8,
+  quiz:{q:"¿Cuándo una función representa una buena abstracción?",
+        o:["Cuando su nombre expresa la intención del patrón","Cuando contiene todos los bloques del programa","Cuando solo se utiliza una vez y no tiene nombre claro"], a:0,
+        e:"La abstracción permite razonar con una idea clara sin repetir sus detalles."}
+},
+{
+  name:"M6 · Algoritmo eficiente",
+  time:"6-8 min",
+  concept:{
+    t:"Eficiencia: resolver con menos complejidad",
+    p:"Dos programas pueden llegar a la misma meta, pero uno puede usar menos bloques, repetir menos trabajo y ser más fácil de comprender. La <b>eficiencia</b> también incluye claridad y capacidad de adaptación.",
+    c:"while (!robot.enMeta()) {\n  if (robot.hayGema()) robot.recoger();\n  if (robot.hayCamino()) robot.avanzar();\n  else robot.girarDerecha();\n}"
+  },
+  grid:["S..G...","      .","G.....G",".      ","G......","      .","X..G..."], start:{x:0,y:0,d:0},
+  allowed:["forward","left","right","collect","repeat","if","ifelse","while","call"], max:10, par:8, func:true, funcMax:8,
+  quiz:{q:"¿Qué comparación describe mejor un algoritmo eficiente?",
+        o:["Siempre es el que tiene más bloques","Resuelve el problema con claridad y evita trabajo innecesario","Es el que no utiliza condiciones"], a:1,
+        e:"La eficiencia equilibra recursos, claridad y capacidad de resolver correctamente."}
+},
+{
+  name:"M6 · Arquitecto de algoritmos",
+  time:"7-10 min",
+  concept:{
+    t:"Maestría: diseñar antes de ejecutar",
+    p:"El reto final no se resuelve acumulando instrucciones. Primero identifica subproblemas, detecta patrones, define una función y decide qué condiciones controlarán el recorrido. <b>Diseñar antes de ejecutar</b> es pensar como programador.",
+    c:"function miFuncion() { /* patrón reutilizable */ }\n\nwhile (!robot.enMeta()) {\n  if (robot.hayGema()) robot.recoger();\n  if (robot.hayCamino()) robot.avanzar();\n  else robot.girarDerecha();\n}"
+  },
+  grid:["S...G..","      .","G......",".      ","......G","      .","X..G..."], start:{x:0,y:0,d:0},
+  allowed:["forward","left","right","collect","repeat","if","ifelse","while","call"], max:10, par:9, func:true, funcMax:9,
+  quiz:{q:"Antes de programar una solución compleja conviene…",
+        o:["Descomponer el problema y reconocer patrones","Arrastrar bloques al azar hasta acertar","Evitar funciones para ver todos los detalles juntos"], a:0,
+        e:"Descomponer, abstraer y definir reglas reduce errores antes de ejecutar."}
 }
 ];
 
@@ -1408,10 +1469,19 @@ function finish(){
 function glossary(){
   const items = LEVELS.map((lv,i)=>{
     const open = learned.includes(i) || i<=li;
-    return `<div class="gloss"><b>${open?lv.concept.t:"🔒 Bloqueado"}</b><br>
-      <span>${open?lv.concept.p.replace(/<[^>]+>/g,m=>m):"Supera el nivel "+(i+1)+" para desbloquearlo."}</span></div>`;
+    const title = open ? lv.concept.t : "Contenido bloqueado";
+    const description = open ? lv.concept.p : `Completa el nivel ${i} para desbloquear este concepto.`;
+    return `<article class="gloss ${open?"":"locked"}">
+      <div class="gloss-head">
+        <span class="gloss-level">NIVEL ${String(i+1).padStart(2,"0")}</span>
+        <b>${title}</b>
+        <span class="gloss-state">${open?"DISPONIBLE":"BLOQUEADO"}</span>
+      </div>
+      <p>${description}</p>
+    </article>`;
   }).join("");
-  modal(`<div class="eyebrow">Glosario</div><h2>Conceptos de programación</h2>${items}
+  const available = LEVELS.filter((_,i)=>learned.includes(i) || i<=li).length;
+  modal(`<div class="eyebrow">Ruta de aprendizaje · ${available}/${LEVELS.length} disponibles</div><h2>Mapa de 20 niveles</h2>${items}
     <div class="modal-actions-right tight"><button class="btn primary" id="cl">Cerrar</button></div>`);
   $("cl").onclick = closeModal;
 }
